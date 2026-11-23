@@ -270,6 +270,91 @@ def longest_pal(s):
     return best
 
 
+def dfs_post(adj):
+    """递归后序 + 时间戳：返回 (后序列表, 发现时间, 结束时间)。"""
+    n = len(adj)
+    seen, post, d, f = [False] * n, [], [0] * n, [0] * n
+    clock = [0]
+
+    def go(u):
+        seen[u] = True
+        clock[0] += 1
+        d[u] = clock[0]
+        for v in adj[u]:
+            if not seen[v]:
+                go(v)
+        clock[0] += 1
+        f[u] = clock[0]
+        post.append(u)
+    for u in range(n):
+        if not seen[u]:
+            go(u)
+    return post, d, f
+
+
+def tarjan_iter(adj):
+    """独立实现：显式栈改写的 Tarjan（外层按编号起点、邻接点按次序），返回 SCC 产出次序。"""
+    n = len(adj)
+    dfn, low, on = [-1] * n, [0] * n, [False] * n
+    stk, out, t = [], [], 0
+    for s in range(n):
+        if dfn[s] != -1:
+            continue
+        work = [(s, 0)]
+        dfn[s] = low[s] = t
+        t += 1
+        stk.append(s)
+        on[s] = True
+        while work:
+            u, i = work[-1]
+            if i < len(adj[u]):
+                work[-1] = (u, i + 1)
+                v = adj[u][i]
+                if dfn[v] == -1:
+                    dfn[v] = low[v] = t
+                    t += 1
+                    stk.append(v)
+                    on[v] = True
+                    work.append((v, 0))
+                elif on[v]:
+                    low[u] = min(low[u], dfn[v])
+            else:
+                work.pop()
+                if work:
+                    p = work[-1][0]
+                    low[p] = min(low[p], low[u])
+                if low[u] == dfn[u]:
+                    comp = []
+                    while True:
+                        x = stk.pop()
+                        on[x] = False
+                        comp.append(x)
+                        if x == u:
+                            break
+                    out.append(comp)
+    return out
+
+
+def steiner_brute(n, edges, terms):
+    """枚举边子集，取让全部关键点连通的最小权和。"""
+    best = None
+    for s in range(1 << len(edges)):
+        parent = list(range(n + 1))
+
+        def find(x):
+            while parent[x] != x:
+                x = parent[x]
+            return x
+        tot = 0
+        for b, (u, v, w) in enumerate(edges):
+            if s >> b & 1:
+                tot += w
+                parent[find(u)] = find(v)
+        if len({find(t) for t in terms}) == 1 and (best is None or tot < best):
+            best = tot
+    return best
+
+
 def expected(check):
     """由题型与输入独立算出正确项（字符串，与选项同格式）；topo_invalid 例外，单独判。"""
     kind, *a = check
@@ -403,6 +488,88 @@ def expected(check):
     if kind == "slidemax_q":
         arr, k, i = a     # 队列里留下的是：仍在窗口内、且右边（到 i 为止）没有不小于它的数的下标
         return FMT([j for j in range(max(0, i - k + 1), i + 1) if all(arr[t] < arr[j] for t in range(j + 1, i + 1))])
+    if kind == "uf_first_cycle":            # 每加一条边就重算连通性（搜索看两端是否已连通）
+        n, edges = a
+        adj = [[] for _ in range(n)]
+        for k, (u, v) in enumerate(edges, 1):
+            seen, st = {u}, [u]
+            while st:
+                x = st.pop()
+                for y in adj[x]:
+                    if y not in seen:
+                        seen.add(y)
+                        st.append(y)
+            if v in seen:
+                return f"第 {k} 条"
+            adj[u].append(v)
+            adj[v].append(u)
+        return "不会成环"
+    if kind == "dfs_first_cycle":           # 显式栈模拟递归 DFS，记父结点
+        n, edges = a
+        adj = [[] for _ in range(n)]
+        for u, v in edges:
+            adj[u].append(v)
+            adj[v].append(u)
+        visited = [False] * n
+        for s in range(n):
+            if visited[s]:
+                continue
+            visited[s] = True
+            st = [(s, -1, iter(adj[s]))]
+            while st:
+                u, par, it = st[-1]
+                v = next(it, None)
+                if v is None:
+                    st.pop()
+                elif not visited[v]:
+                    visited[v] = True
+                    st.append((v, u, iter(adj[v])))
+                elif v != par:
+                    return f"{u} 看到 {v}"
+        return "无环"
+    if kind == "kahn_left":                 # 反复删掉入度为 0 的点（不必按队列次序）
+        n, edges = a
+        indeg = [0] * n
+        for _u, v in edges:
+            indeg[v] += 1
+        alive, changed = set(range(n)), True
+        while changed:
+            changed = False
+            for x in sorted(alive):
+                if indeg[x] == 0:
+                    alive.discard(x)
+                    for u, v in edges:
+                        if u == x:
+                            indeg[v] -= 1
+                    changed = True
+        return " ".join(map(str, sorted(alive)))
+    if kind == "dfs_color":
+        adj, (ea, eb) = a
+        color, seen = {v: 0 for v in adj}, {}
+
+        def go(u):
+            color[u] = 1
+            for v in sorted(adj[u]):
+                if (u, v) == (ea, eb) and (u, v) not in seen:
+                    seen[(u, v)] = color[v]
+                if color[v] == 0:
+                    go(v)
+            color[u] = 2
+        for u in sorted(adj):
+            if color[u] == 0:
+                go(u)
+        return {0: "白色，递归下去", 1: "灰色，有环", 2: "黑色，跳过，不是环"}[seen[(ea, eb)]]
+    if kind == "dfs_topo":
+        return " ".join(map(str, dfs_post(a[0])[0][::-1]))
+    if kind == "dfs_finish":
+        return str(dfs_post(a[0])[2][a[1]])
+    if kind == "tarjan_first":
+        return "{" + ", ".join(map(str, sorted(tarjan_iter(a[0])[0]))) + "}"
+    if kind == "steiner":
+        n, edges, terms = a
+        return str(steiner_brute(n, edges, terms))
+    if kind == "steiner_submasks":
+        return str(sum(2 ** bin(m).count("1") - 2 for m in range(1, 1 << a[0])))
     raise KeyError(kind)
 
 

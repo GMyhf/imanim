@@ -1,0 +1,32 @@
+{
+  "lesson": "ucycle",
+  "title": "无向图判环：并查集与 parent 指针",
+  "source": "数据结构与算法（B）2026fall · 第7周 图 4.4 节（无向图判环：并查集、DFS + parent）· 2026spring 图讲义 三、2.1 节",
+  "voice": "zh-CN-YunxiNeural",
+  "tts": "edge-tts",
+  "quality": "fullhd",
+  "seconds": 220.18,
+  "speech_seconds": 206.06,
+  "beats": {
+    "title": 0.0,
+    "why": 16.05,
+    "uf_idea": 34.23,
+    "uf_run": 52.55,
+    "dfs_idea": 83.03,
+    "dfs_run": 104.73,
+    "forest": 132.27,
+    "pitfall": 157.87,
+    "compare": 186.38,
+    "recap": 202.32
+  },
+  "subtitles": 40,
+  "audit_issues": 0,
+  "endcard": 217.08,
+  "endcard_info": {
+    "next": "有向图判环：卡恩与三色标记",
+    "last": false,
+    "url": "infomall.zhengmao.ltd/cs201-anim/"
+  },
+  "size_mb": 15.18,
+  "wall_seconds": 306.4
+}

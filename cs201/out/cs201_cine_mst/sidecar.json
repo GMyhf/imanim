@@ -21,11 +21,11 @@
   "subtitles": 51,
   "audit_issues": 0,
   "endcard": 234.62,
-  "size_mb": 18.48,
-  "wall_seconds": 280.8,
   "endcard_info": {
-    "next": "快速排序：力气花在分上",
+    "next": "最小斯坦纳树：只连关键点",
     "last": false,
     "url": "infomall.zhengmao.ltd/cs201-anim/"
-  }
+  },
+  "size_mb": 18.5,
+  "wall_seconds": 258.5
 }

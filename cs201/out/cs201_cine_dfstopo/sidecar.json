@@ -1,0 +1,32 @@
+{
+  "lesson": "dfstopo",
+  "title": "DFS 拓扑排序：结束越晚，排得越前",
+  "source": "数据结构与算法（B）2026fall · 第7周 图 4.5 节（DFS 结束逆序）· 2026spring 图讲义 三、1.2 节（煎松饼图、DFSGraph 发现与结束时间）",
+  "voice": "zh-CN-YunxiNeural",
+  "tts": "edge-tts",
+  "quality": "fullhd",
+  "seconds": 220.48,
+  "speech_seconds": 206.23,
+  "beats": {
+    "title": 0.0,
+    "graph": 14.8,
+    "idea": 35.7,
+    "code": 55.22,
+    "run": 81.13,
+    "reverse": 122.98,
+    "why": 139.03,
+    "cycle": 160.82,
+    "deep": 187.57,
+    "recap": 200.73
+  },
+  "subtitles": 39,
+  "audit_issues": 0,
+  "endcard": 217.38,
+  "endcard_info": {
+    "next": "无向图判环：并查集与 parent 指针",
+    "last": false,
+    "url": "infomall.zhengmao.ltd/cs201-anim/"
+  },
+  "size_mb": 18.19,
+  "wall_seconds": 299.1
+}

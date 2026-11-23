@@ -6,7 +6,7 @@
   在线观看 **https://infomall.zhengmao.ltd/cs101-anim/** ·
   1080p 成片 [Releases `cs101-anim-2026fall`](https://github.com/GMyhf/imanim/releases/tag/cs101-anim-2026fall) ·
   说明 [`cs101/cinematic/README.md`](cs101/cinematic/README.md)
-- **CS201**《数据结构与算法（B）》2026fall：22 支、约 78 分钟。
+- **CS201**《数据结构与算法（B）》2026fall：27 支、约 96 分钟。
   在线观看 **https://infomall.zhengmao.ltd/cs201-anim/** ·
   1080p 成片 [Releases `cs201-anim-2026fall`](https://github.com/GMyhf/imanim/releases/tag/cs201-anim-2026fall) ·
   说明 [`cs201/cinematic/README.md`](cs201/cinematic/README.md)
@@ -37,7 +37,7 @@
 | 第 4 周 | KMP：目标指针不回头 |
 | 第 5 周 | 二叉树周游：同一圈轮廓，三个时机 · 二叉搜索树：左小右大，再加一点平衡 · 堆：一棵藏在数组里的树 · Huffman 编码：让常用的字符更短 |
 | 第 6 周 | 树与森林：左孩子，右兄弟 |
-| 第 7 周 | 拓扑排序：先修课怎么排 · 强连通分量：两遍深度优先搜索 · 关键路径：一天也拖不得的活动 · Floyd：一次算出所有点对 · Bellman-Ford：负权边与负环 · 最小生成树：一棵树和一片森林 |
+| 第 7 周 | 拓扑排序：先修课怎么排 · DFS 拓扑排序：结束越晚，排得越前 · 无向图判环：并查集与 parent 指针 · 有向图判环：卡恩与三色标记 · 强连通分量：两遍深度优先搜索 · Tarjan：一次深搜找出强连通分量 · 关键路径：一天也拖不得的活动 · Floyd：一次算出所有点对 · Bellman-Ford：负权边与负环 · 最小生成树：一棵树和一片森林 · 最小斯坦纳树：只连关键点 |
 | 第 8 周 | 快速排序：力气花在分上 · 分配排序：不比较，直接算位置 |
 | 春季专题 | 散列表：把关键字算成地址 · 字典树：一个字母走一步 · 树状数组：最低位的一 · Manacher：照镜子找回文 |
 

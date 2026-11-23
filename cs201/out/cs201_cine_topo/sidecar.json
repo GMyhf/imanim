@@ -22,11 +22,11 @@
   "subtitles": 50,
   "audit_issues": 0,
   "endcard": 235.6,
-  "size_mb": 22.67,
-  "wall_seconds": 301.7,
   "endcard_info": {
-    "next": "强连通分量：两遍深度优先搜索",
+    "next": "DFS 拓扑排序：结束越晚，排得越前",
     "last": false,
     "url": "infomall.zhengmao.ltd/cs201-anim/"
-  }
+  },
+  "size_mb": 22.67,
+  "wall_seconds": 276.6
 }

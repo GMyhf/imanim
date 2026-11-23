@@ -1,0 +1,32 @@
+{
+  "lesson": "dcycle",
+  "title": "有向图判环：卡恩与三色标记",
+  "source": "数据结构与算法（B）2026fall · 第7周 图 4.4 节（有向图三色染色）· 2026spring 图讲义 三、2.2 节（Kahn 判环）· sunnywhy 382 有向图判环",
+  "voice": "zh-CN-YunxiNeural",
+  "tts": "edge-tts",
+  "quality": "fullhd",
+  "seconds": 212.62,
+  "speech_seconds": 198.62,
+  "beats": {
+    "title": 0.0,
+    "why": 14.2,
+    "kahn": 38.97,
+    "tail": 68.43,
+    "kcode": 94.38,
+    "color": 108.88,
+    "crun": 134.27,
+    "dcode": 162.62,
+    "compare": 174.28,
+    "recap": 196.07
+  },
+  "subtitles": 39,
+  "audit_issues": 0,
+  "endcard": 209.52,
+  "endcard_info": {
+    "next": "强连通分量：两遍深度优先搜索",
+    "last": false,
+    "url": "infomall.zhengmao.ltd/cs201-anim/"
+  },
+  "size_mb": 14.41,
+  "wall_seconds": 287.1
+}

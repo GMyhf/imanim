@@ -19,11 +19,16 @@
 | Huffman 编码：让常用的字符更短 | 第 5 周 二叉树 6.1–6.2 节（图 5.18–5.20）· OpenJudge 04080 | 3:27 |
 | 树与森林：左孩子，右兄弟 | 第 6 周 树 1.2、1.4、3.3 节（图 6.3–6.5、6.16）· OpenJudge 24729 | 3:05 |
 | 拓扑排序：先修课怎么排 | 第 7 周 图 4.3–4.5 节（图 7.17 课程先修关系）· sunnywhy 403 | 3:59 |
+| DFS 拓扑排序：结束越晚，排得越前 | 第 7 周 图 4.5 节 · 2026spring 图讲义 三、1.2 节（煎松饼图、DFSGraph 发现与结束时间） | 3:40 |
+| 无向图判环：并查集与 parent 指针 | 第 7 周 图 4.4 节（并查集、DFS + parent）· 2026spring 图讲义 三、2.1 节 | 3:40 |
+| 有向图判环：卡恩与三色标记 | 第 7 周 图 4.4 节 · 2026spring 图讲义 三、2.2 节（Kahn 判环）· sunnywhy 382 | 3:33 |
 | 强连通分量：两遍深度优先搜索 | 第 7 周 图 4.1、4.6 节（Kosaraju）· 2026spring 图讲义 DFS · OpenJudge 02186 | 3:54 |
+| Tarjan：一次深搜找出强连通分量 | 第 7 周 图 4.6 节（Tarjan）· 2026spring 图讲义 三、3.2 节 | 3:27 |
 | 关键路径：一天也拖不得的活动 | 第 7 周 图 4.7 节（AOE 网）· sunnywhy 404、406 | 3:21 |
 | Floyd：一次算出所有点对 | 第 1 周 2.1–2.2 节「股市的传言」· 第 7 周 图 5.2 节（图 7.20、7.21） | 3:23 |
 | Bellman-Ford：负权边与负环 | 第 7 周 图 5.3 节 · OpenJudge 01860 | 3:15 |
 | 最小生成树：一棵树和一片森林 | 第 7 周 图 第 6 节（图 7.23–7.25、6.3 节）· OpenJudge 01258 | 3:58 |
+| 最小斯坦纳树：只连关键点 | 2026spring 图讲义 三、5.3 节 · 洛谷 P6192 | 3:48 |
 | 快速排序：力气花在分上 | 第 8 周 排序 5.1–5.2、5.4、5.6 节 | 3:21 |
 | 分配排序：不比较，直接算位置 | 第 8 周 排序 7.1、7.3 节 · 10.3 节 比较排序的下界 | 3:19 |
 | 散列表：把关键字算成地址 | 2026spring 散列表 1.2–1.5 节 · 练习 17968、17975 · dsa-modernization 10.3 | 3:58 |
@@ -32,16 +37,16 @@
 | Manacher：照镜子找回文 | 2026spring LC_top-100-liked M5 · 第 3 周讲义附录 B · LeetCode 5 | 3:17 |
 
 成片 mp4 不进 git，放 GitHub Releases `cs201-anim-2026fall`；`cs201/out/cs201_cine_<id>/` 里提交 sidecar、timing、
-marks、audit、asr、字幕与 preview.png。22 支画面检查均 0 处、都在 4 分钟以内（加片尾卡后 KMP、拓扑、MST、散列在 3:58 上下）；
-送 TTS 前单个字母经读音词典改写后，配音校对只在渐进分析、字典树各标出一处字母转写写法（O→ou、an），不是读错。
+marks、audit、asr、字幕与 preview.png。27 支画面检查均 0 处、都在 4 分钟以内（加片尾卡后 KMP、拓扑、MST、散列在 3:58 上下）；
+送 TTS 前单个字母经读音词典改写后，配音校对只在渐进分析、字典树各标出一处字母转写写法（O→ou、an），Tarjan 片把 low 转写成 lou，都不是读错。
 
 ## 制作
 
 ```bash
 # 仓库根目录，环境同 CS101（Mac Studio 上：export PATH=$PWD/.venv/bin:/opt/homebrew/bin:/Library/TeX/texbin:$PATH）
-python cs201/cinematic/make.py --lesson kmp --quality draft    # 480p15 预览（id 见 make.py 的 LESSONS，共 22 支）
+python cs201/cinematic/make.py --lesson kmp --quality draft    # 480p15 预览（id 见 make.py 的 LESSONS，共 27 支）
 python cs201/cinematic/make.py --lesson kmp                    # 1080p60 成片 → cs201/out/cs201_cine_kmp/
-(cd cs201/cinematic && PYTHONPATH=../../cs101/cinematic python -m unittest test_*.py)   # 148 个对撞测试
+(cd cs201/cinematic && PYTHONPATH=../../cs101/cinematic python -m unittest test_*.py)   # 196 个对撞测试（含小测）
 python cs101/cinematic/asr_check.py --course cs201 kmp         # 配音校对（Mac，mlx-whisper）
 ```
 

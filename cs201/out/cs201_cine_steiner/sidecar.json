@@ -1,0 +1,32 @@
+{
+  "lesson": "steiner",
+  "title": "最小斯坦纳树：只连关键点",
+  "source": "数据结构与算法（B）2026spring · 第9–12周 图讲义 三、5.3 节 最小斯坦纳树 · 洛谷 P6192【模板】最小斯坦纳树",
+  "voice": "zh-CN-YunxiNeural",
+  "tts": "edge-tts",
+  "quality": "fullhd",
+  "seconds": 227.57,
+  "speech_seconds": 213.58,
+  "beats": {
+    "title": 0.0,
+    "problem": 22.95,
+    "state": 58.15,
+    "merge": 81.22,
+    "extend": 101.07,
+    "run": 117.45,
+    "code": 151.1,
+    "cost": 171.23,
+    "tsp": 188.08,
+    "recap": 204.62
+  },
+  "subtitles": 38,
+  "audit_issues": 0,
+  "endcard": 224.47,
+  "endcard_info": {
+    "next": "快速排序：力气花在分上",
+    "last": false,
+    "url": "infomall.zhengmao.ltd/cs201-anim/"
+  },
+  "size_mb": 15.61,
+  "wall_seconds": 356.7
+}

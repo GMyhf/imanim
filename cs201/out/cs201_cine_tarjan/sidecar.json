@@ -1,0 +1,32 @@
+{
+  "lesson": "tarjan",
+  "title": "Tarjan：一次深搜找出强连通分量",
+  "source": "数据结构与算法（B）2026fall · 第7周 图 4.6 节（Tarjan：dfn / low 找 SCC 的根）· 2026spring 图讲义 三、3.2 节",
+  "voice": "zh-CN-YunxiNeural",
+  "tts": "edge-tts",
+  "quality": "fullhd",
+  "seconds": 207.2,
+  "speech_seconds": 192.72,
+  "beats": {
+    "title": 0.0,
+    "graph": 13.77,
+    "idea": 24.85,
+    "rules": 44.28,
+    "run": 70.13,
+    "onstack": 115.18,
+    "order": 139.75,
+    "code": 158.53,
+    "compare": 175.48,
+    "recap": 191.4
+  },
+  "subtitles": 39,
+  "audit_issues": 0,
+  "endcard": 204.1,
+  "endcard_info": {
+    "next": "关键路径：一天也拖不得的活动",
+    "last": false,
+    "url": "infomall.zhengmao.ltd/cs201-anim/"
+  },
+  "size_mb": 16.81,
+  "wall_seconds": 245.8
+}

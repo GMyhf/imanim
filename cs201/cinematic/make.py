@@ -37,7 +37,12 @@ LESSONS = {"linked": ("linked.json", "linked_scene.py", "LinkedLesson"),
            "trie": ("trie.json", "trie_scene.py", "TrieLesson"),
            "radix": ("radix.json", "radix_scene.py", "RadixLesson"),
            "manacher": ("manacher.json", "manacher_scene.py", "ManacherLesson"),
-           "slidemax": ("slidemax.json", "slidemax_scene.py", "SlideMaxLesson")}
+           "slidemax": ("slidemax.json", "slidemax_scene.py", "SlideMaxLesson"),
+           "dfstopo": ("dfstopo.json", "dfstopo_scene.py", "DFSTopoLesson"),
+           "ucycle": ("ucycle.json", "ucycle_scene.py", "UCycleLesson"),
+           "dcycle": ("dcycle.json", "dcycle_scene.py", "DCycleLesson"),
+           "tarjan": ("tarjan.json", "tarjan_scene.py", "TarjanLesson"),
+           "steiner": ("steiner.json", "steiner_scene.py", "SteinerLesson")}
 
 _spec = importlib.util.spec_from_file_location("cine_make", HERE.parent.parent / "cs101" / "cinematic" / "make.py")
 base = importlib.util.module_from_spec(_spec)

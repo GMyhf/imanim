@@ -37,6 +37,11 @@ import sccdata  # noqa: E402
 import slidemaxdata  # noqa: E402
 import topodata  # noqa: E402
 import travdata  # noqa: E402
+import dcycledata  # noqa: E402
+import dfstopodata  # noqa: E402
+import steinerdata  # noqa: E402
+import tarjandata  # noqa: E402
+import ucycledata  # noqa: E402
 import triedata  # noqa: E402
 
 
@@ -488,9 +493,135 @@ def q_slidemax():
     ]
 
 
-BUILDERS = [q_bigo, q_linked, q_infix, q_kmp, q_trav, q_bst, q_heap, q_huffman, q_forest, q_topo, q_scc,
-            q_aoe, q_floyd, q_bford, q_mst, q_qsort, q_radix, q_hash, q_trie, q_bit, q_manacher,
-            q_slidemax]
+def q_dfstopo():
+    adj = [[1, 2], [3], [3, 4], [5], [5], []]
+    g = {u: list(vs) for u, vs in enumerate(adj)}
+    tr = dfstopodata.dfs_trace(g)
+    s = lambda p: " ".join(map(str, p))  # noqa: E731
+    pre = [e[1] for e in tr["events"] if e[0] == "enter"]          # 错法：按发现次序
+    kahn, _ = dfstopodata.kahn([(u, v) for u in g for v in g[u]], len(adj))
+    edges = "、".join(f"{u}→{v}" for u in g for v in g[u])
+    return [
+        mk("dfstopo", 0, f"有向图 6 个点，邻接表按编号：{edges}。讲义 dfs_topo_sort（外层按编号起搜）返回？",
+           s(tr["topo"]), [s(tr["finish"]), s(pre), s(kahn)],
+           "结束顺序是 5 3 1 4 2 0（先结束的在前），倒过来才是拓扑序；发现次序不是拓扑序，卡恩给的是另一种。",
+           ("dfs_topo", adj)),
+        mk("dfstopo", 1, "同一张图，时间戳从 1 起、进入和离开各加 1。顶点 2 的结束时间是？",
+           str(tr["f"][2]), [str(tr["d"][2]), str(tr["f"][2] - 1), str(tr["f"][3])],
+           "0、1、3、5 依次进入，5、3、1 结束用到 7；再进入 2（8）、4（9/10），2 在 11 结束。",
+           ("dfs_finish", adj, 2)),
+        mk("dfstopo", 2, "DFS 检查弧 u→v 时发现 v 是黑色，这说明？",
+           "v 早已结束，跳过即可，不说明有环",
+           ["图里有环", "v 是 u 的祖先", "要把 v 重新染白再访问一次"],
+           "只有灰点（还在递归栈上的祖先）才和 u→v 合成环；黑点的后代都查完了，回不到当前路径。"),
+    ]
+
+
+def q_ucycle():
+    n1, e1 = 5, [(0, 1), (2, 3), (1, 2), (3, 4), (0, 3), (2, 4)]
+    _, ev = ucycledata.uf_trace(n1, e1)
+    k = len(ev)                                   # 第几条边（1 起）第一次成环
+    n2, e2 = 5, [(0, 1), (1, 2), (2, 3), (3, 1), (0, 4)]
+    _, dev, _ = ucycledata.dfs_trace(ucycledata.graph_of(e2, n2))
+    u, v = next((e[1], e[2]) for e in dev if e[0] == "look" and e[3] == "cycle")
+    return [
+        mk("ucycle", 0, f"无向图 5 个点，依次加入边 {'、'.join(f'{a}–{b}' for a, b in e1)}。用并查集逐条加边判环，"
+           "第几条边加进来时第一次发现环？",
+           f"第 {k} 条", [f"第 {k + 1} 条", f"第 {k - 1} 条", "不会成环"],
+           "前四条边都在合并不同的集合：{0,1}、{2,3} 被 1–2 连成一块，再加 3–4；第 5 条 0–3 两端已同根。",
+           ("uf_first_cycle", n1, e1)),
+        mk("ucycle", 1, f"无向图 5 个点，边为 {'、'.join(f'{a}–{b}' for a, b in e2)}，邻接表按边的次序给两端追加。"
+           "从 0 出发做带 parent 的深度优先搜索，第一次判出环时是哪个点看到了哪个点？",
+           f"{u} 看到 {v}", [f"{v} 看到 {u}", "2 看到 1", "1 看到 0"],
+           "走 0→1→2→3；3 先看到 2（父结点，放过），再看到 1：访问过又不是父结点。",
+           ("dfs_first_cycle", n2, e2)),
+        mk("ucycle", 2, "一张无向图有 8 个点、3 个连通块。它最多能有几条边而仍然没有环？",
+           "5", ["7", "8", "3"],
+           "无环的无向图是森林，边数 = 点数 − 连通块数 = 8 − 3。"),
+    ]
+
+def q_dcycle():
+    n, edges = 7, [(0, 1), (1, 2), (2, 3), (3, 1), (3, 4), (5, 4), (4, 6)]
+    g = dcycledata.graph_of(n, edges)
+    left = sorted(dcycledata.kahn_left(g))                       # [1, 2, 3, 4, 6]
+    ring = sorted(dcycledata.on_cycle(g))                        # 常见错法：以为剩下的只有环上的点
+    near = sorted(set(ring) | {v for u in ring for v in g[u]})   # 只多算环的直接后继
+    s = lambda a: " ".join(map(str, a))  # noqa: E731
+    dg = {0: [1, 2], 1: [3], 2: [3], 3: []}
+    _, ev = dcycledata.has_cycle_directed_trace(dg)
+    col = next(e[3] for e in ev if e[0] == "look" and e[1:3] == (2, 3))
+    ans = {0: "白色，递归下去", 1: "灰色，有环", 2: "黑色，跳过，不是环"}[col]
+    return [
+        mk("dcycle", 0, f"有向图 7 个点，边为 {', '.join(f'{u}→{v}' for u, v in edges)}。用卡恩算法，"
+                        "结束时没被摘掉（入度始终降不到 0）的点是哪些？",
+           s(left), [s(ring), s(near), "0 1 2 3"],
+           "0、5 先被摘掉；1、2、3 成环；4 还在等 3，6 又在等 4——剩下的是环和环的下游。",
+           ("kahn_left", n, edges)),
+        mk("dcycle", 1, "有向图 0→1、0→2、1→3、2→3，三色 DFS 从 0 出发、邻点按编号从小到大。检查弧 2→3 时，"
+                        "3 是什么颜色、怎么处理？",
+           ans, ["灰色，有环", "白色，递归下去", "灰色，不是环"],
+           "3 已在 0→1→3 这一支里查完变黑；黑点不在当前路径上，从它回不到 2，不构成环。",
+           ("dfs_color", dg, (2, 3))),
+        mk("dcycle", 2, "把无向图判环的规则（见过、且不是父结点才算环）照搬到有向图 0→1、1→0 上，结果是？",
+           "判为无环，漏掉了长度 2 的环", ["判为有环，正确", "判为有环，但原因是自环", "递归不会结束"],
+           "从 1 回头看到 0，0 正是父结点被放过；有向图要用三色，撞上灰点才算环。"),
+    ]
+
+
+def set_str(c):
+    return "{" + ", ".join(map(str, sorted(c))) + "}"
+
+
+def q_tarjan():
+    adj = [[1], [2], [0, 3], [4], [3]]               # 0→1 1→2 2→0 2→3 3→4 4→3
+    first = tarjandata.tarjan(adj)[0]                 # 第一个弹出的块：{3, 4}
+    kos_first = sccdata.kosaraju(adj)[0]              # Kosaraju 先产出源头块 {0, 1, 2}
+    return [
+        mk("tarjan", 0, "有向图 5 个点，边为 0→1、1→2、2→0、2→3、3→4、4→3。用 Tarjan（外层按编号选起点，"
+           "邻接点按给出顺序），第一个被弹出的强连通分量是？",
+           set_str(first), [set_str(kos_first), "{3}", "{0, 1, 2, 3, 4}"],
+           "从 0 走到 2 再进 3、4；4→3 指回栈中的 3，回到 3 时 low = dfn，先弹出 {3, 4}。下游的块总是先成块。",
+           ("tarjan_first", adj)),
+        mk("tarjan", 1, "Tarjan 扫到弧 u→v，v 已经访问过、但已不在栈中，该怎么处理？",
+           "忽略：v 属于已经确定的另一块", ["用 dfn[v] 更新 low[u]", "用 low[v] 更新 low[u]", "再递归访问一次 v"],
+           "出了栈的点已归入别的强连通分量，从它回不到 u 的祖先；拿它的编号更新会把不同的块错并在一起。"),
+        mk("tarjan", 2, "Tarjan 依次产出的强连通分量，相对于缩点后的有向无环图是什么次序？",
+           "逆拓扑序（下游的先产出）", ["拓扑序（上游的先产出）", "按块的大小从小到大", "没有固定规律"],
+           "一块要等它能到达的下游块都弹出后才轮到自己判根；Kosaraju 第二遍的产出才是拓扑序。"),
+    ]
+
+def q_steiner():
+    n = 5
+    edges = [(1, 4, 3), (2, 4, 3), (3, 4, 3), (1, 2, 5), (2, 3, 5), (1, 3, 5), (5, 1, 2)]
+    terms = [1, 2, 3]
+    ans = steinerdata.steiner(n, edges, terms)                        # 9：借道 4
+    closure = steinerdata.closure_mst(n, edges, terms)                # 10：关键点两两最短路再求 MST
+    full = steinerdata.full_mst(n, edges)                             # 11：把 5 个点全连上的 MST
+    pair_sum = sum(steinerdata.dijkstra(n, edges, a)[b] for x, a in enumerate(terms) for b in terms[x + 1:])  # 15
+    k = 3
+    cnt = steinerdata.submask_count(k)                                # 12
+    es = "、".join(f"{u}–{v}（{w}）" for u, v, w in edges)
+    return [
+        mk("steiner", 0, f"无向图 5 个点，边（括号里是权）：{es}。关键点是 1、2、3，连通它们的最小斯坦纳树总权是？",
+           str(ans), [str(closure), str(full), str(pair_sum)],
+           "借道点 4：1–4、2–4、3–4 各 3，共 9；关键点两两最短路再求生成树得 10，把 5 个点全连上要 11。",
+           ("steiner", n, edges, terms)),
+        mk("steiner", 1, f"有 {k} 个关键点时，讲义代码对所有 mask 用 sub = (sub - 1) & mask 枚举非空真子集 sub，"
+                         "while 循环体一共执行多少次？",
+           str(cnt), [str(3 ** k), str(2 ** k), str(4 ** k)],
+           "每个 mask 有 2^|mask| − 2 个非空真子集，求和得 3^k − 2^(k+1) + 1 = 27 − 16 + 1 = 12，所以说合并是 O(3^k)。",
+           ("steiner_submasks", k)),
+        mk("steiner", 2, "斯坦纳树的状压 DP 和旅行商问题的状压 DP 相比，多出来的是哪一种转移？",
+           "在同一个点把两个互补子集的树合并", ["从当前点走到下一个城市", "按边权从小到大贪心选边",
+                                    "在转置图上再做一遍搜索"],
+           "旅行商走一条线，每步多一个城市；斯坦纳树修一棵树，dp[mask][i] 可由 dp[sub][i] + dp[mask^sub][i] 合并得来。"),
+    ]
+
+
+BUILDERS = [q_bigo, q_linked, q_infix, q_kmp, q_trav, q_bst, q_heap, q_huffman, q_forest, q_topo, q_dfstopo,
+            q_ucycle,
+            q_dcycle, q_scc, q_tarjan, q_aoe, q_floyd, q_bford, q_mst, q_steiner, q_qsort, q_radix, q_hash, q_trie,
+            q_bit, q_manacher, q_slidemax]
 
 
 def build_all(with_checks=False) -> dict:
