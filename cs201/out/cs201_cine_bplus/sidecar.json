@@ -1,0 +1,32 @@
+{
+  "lesson": "bplus",
+  "title": "B+ 树：路标在上，记录在叶",
+  "source": "数据结构与算法（B）2026fall · 第11章 索引 11.4.2–11.4.3 节（图11.9–11.11）· dsa-modernization code/ch11/bplus_tree（modern.hpp、demo.cpp）",
+  "voice": "zh-CN-YunxiNeural",
+  "tts": "edge-tts",
+  "quality": "fullhd",
+  "seconds": 278.28,
+  "speech_seconds": 265.51,
+  "beats": {
+    "title": 0.0,
+    "define": 23.55,
+    "find": 50.57,
+    "range": 76.17,
+    "insert": 105.2,
+    "count": 145.42,
+    "copy": 157.48,
+    "delete": 180.12,
+    "capacity": 219.05,
+    "recap": 252.7
+  },
+  "subtitles": 38,
+  "audit_issues": 0,
+  "endcard": 275.18,
+  "endcard_info": {
+    "next": "红黑树：用颜色换平衡",
+    "last": false,
+    "url": "infomall.zhengmao.ltd/cs201-anim/"
+  },
+  "size_mb": 19.63,
+  "wall_seconds": 496.6
+}

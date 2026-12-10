@@ -506,6 +506,71 @@
    ]
   },
   {
+   "week": 11,
+   "topic": "索引",
+   "films": [
+    {
+     "id": "btree",
+     "dir": "cs201_cine_btree",
+     "title": "B 树：分裂向上长，合并向下缩",
+     "desc": "外存索引数的是读页数，二叉树太高，一页一个结点的多分树三层就够；m 阶 B 树定义五条；原书图 11.5 检索 31 访外 4 次、12 在内部结点命中 3 次；插入 14、55 就地解决，插入 19 一路分裂到根、树长高一层，读 3 写 7 正好 3h+1；5 阶 B 树删除 120 先换后继再向左兄弟借，删除 150 两次合并、树矮一层；删除最坏 4h−2。",
+     "src": "第 11 章 索引 11.4.1 节（图 11.5–11.8）· 课件 P28–P38（B 树代码为按教材文字算法补写）",
+     "chapters": {
+      "title": "开场",
+      "define": "定义",
+      "search": "检索",
+      "insert": "插入",
+      "split": "分裂到根",
+      "cost": "插入访外",
+      "del1": "删除：借",
+      "del2": "删除：合并",
+      "delcost": "删除访外",
+      "recap": "小结"
+     },
+     "href": "https://github.com/GMyhf/2026fall-cs201/blob/main/courseware/video/ch11_narration.md"
+    },
+    {
+     "id": "bplus",
+     "dir": "cs201_cine_bplus",
+     "title": "B+ 树：路标在上，记录在叶",
+     "desc": "记录全放叶上、叶子串成链，内部结点是各子树最大码的复写（原书 11.4.2，教材 modern.hpp 原样插桩、与 C++ demo 逐行对拍）；原书图 11.9 查 48 读 3 页，范围 33..62 两页向下、四页沿叶链横走；插入 15 叶、内部、根相继分裂，读 3 写 7；分裂只复写不上移；删除 75 先合并再借，读 5 写 4；4096 字节一页 340 个键，三层装下约 1658 万条记录。",
+     "src": "第 11 章 索引 11.4.2–11.4.3 节（图 11.9–11.11）· dsa-modernization code/ch11/bplus_tree",
+     "chapters": {
+      "title": "开场",
+      "define": "定义",
+      "find": "点查询",
+      "range": "范围扫描",
+      "insert": "插入 15",
+      "count": "读写页数",
+      "copy": "复写与上移",
+      "delete": "删除 75",
+      "capacity": "容量",
+      "recap": "小结"
+     },
+     "href": "https://github.com/GMyhf/2026fall-cs201/blob/main/courseware/video/ch11_narration.md"
+    },
+    {
+     "id": "rbtree",
+     "dir": "cs201_cine_rbtree",
+     "title": "红黑树：用颜色换平衡",
+     "desc": "顺序插入让二叉搜索树退化成 15 层的链；红黑树三条颜色约束，最长路径不超过最短的两倍，高度 ≤ 2log₂(n+1)；新结点着红，父红时看叔父：叔父红换色往上推，叔父黑取三个数的中位数重构（LL、LR、RL、RR 是同一件事）；原书图 11.20 插入 4 先换色再 LR 重构；顺序插入 1 到 15 只有 6 层；与 B+ 树对照两种成本模型。",
+     "src": "第 11 章 索引 11.5 节（原书 11.6，图 11.16–11.20）· 课件 P63–P65（插入按原书规则补写，与 CLRS 写法对撞）",
+     "chapters": {
+      "title": "开场",
+      "rules": "三条约束",
+      "height": "为何平衡",
+      "insert": "插入",
+      "case2": "叔父红：换色",
+      "case1": "叔父黑：重构",
+      "demo": "图 11.20",
+      "seq": "顺序插入",
+      "recap": "小结"
+     },
+     "href": "https://github.com/GMyhf/2026fall-cs201/blob/main/courseware/video/ch11_narration.md"
+    }
+   ]
+  },
+  {
    "week": 99,
    "tag": "SP",
    "label": "春季专题",

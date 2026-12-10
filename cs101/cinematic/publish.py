@@ -30,7 +30,7 @@ MAC = os.environ.get("PUBLISH_MAC", "hfyan@100.76.69.33")
 MAC_REPO = os.environ.get("PUBLISH_MAC_REPO", "git/imanim")          # 相对 Mac 家目录
 RELAY = os.environ.get("PUBLISH_RELAY", "ubuntu@43.136.172.200")
 SITE_URL = "https://infomall.zhengmao.ltd"
-MAX_SECONDS = 240
+MAX_SECONDS = 360          # 2026-12 起放宽：讲完整过程的新片（如 B 树删除）可以超过 4 分钟
 COURSES = {   # 课程 → 反馈服务端口、Release 标签、单元说明
     "cs101": {"port": 8109, "tag": "cs101-anim-2026fall", "name": "CS101"},
     "cs201": {"port": 8110, "tag": "cs201-anim-2026fall", "name": "CS201"},

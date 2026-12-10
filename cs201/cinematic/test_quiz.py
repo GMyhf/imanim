@@ -570,6 +570,27 @@ def expected(check):
         return str(steiner_brute(n, edges, terms))
     if kind == "steiner_submasks":
         return str(sum(2 ** bin(m).count("1") - 2 for m in range(1, 1 << a[0])))
+    if kind == "btree_min_keys":
+        m = a[0]
+        return str(-(-m // 2) - 1)
+    if kind == "btree_del_cost":
+        h = a[0]
+        return str(h + 2 * (h - 1) + (h - 1) + 1)
+    if kind == "bplus_max_keys":
+        block, key, ptr = a
+        return str(max(m for m in range(block) if key * m + ptr * (m + 1) <= block))
+    if kind == "bplus_cap":
+        levels, fan, leaf = a
+        return str(fan ** (levels - 1) * leaf)
+    if kind == "rb_seq_height":
+        from test_rbtree import CLRS                    # 独立的 CLRS 旋转写法
+        t = CLRS()
+        for k in range(1, a[0] + 1):
+            t.insert(k)
+
+        def h(x):
+            return 0 if x is None else 1 + max(h(t.l[x]), h(t.r[x]))
+        return str(h(t.root))
     raise KeyError(kind)
 
 

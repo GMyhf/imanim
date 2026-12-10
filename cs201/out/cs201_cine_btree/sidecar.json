@@ -1,0 +1,32 @@
+{
+  "lesson": "btree",
+  "title": "B 树：分裂向上长，合并向下缩",
+  "source": "数据结构与算法（B）2026fall · 第11章 索引 11.4.1 节（图11.5–11.8）· 课件 P28–P38 · dsa-modernization 11.4",
+  "voice": "zh-CN-YunxiNeural",
+  "tts": "edge-tts",
+  "quality": "fullhd",
+  "seconds": 300.55,
+  "speech_seconds": 287.78,
+  "beats": {
+    "title": 0.0,
+    "define": 24.18,
+    "search": 54.25,
+    "insert": 87.92,
+    "split": 120.28,
+    "cost": 152.03,
+    "del1": 174.23,
+    "del2": 212.85,
+    "delcost": 246.85,
+    "recap": 271.18
+  },
+  "subtitles": 50,
+  "audit_issues": 0,
+  "endcard": 297.45,
+  "endcard_info": {
+    "next": "B+ 树：路标在上，记录在叶",
+    "last": false,
+    "url": "infomall.zhengmao.ltd/cs201-anim/"
+  },
+  "size_mb": 20.66,
+  "wall_seconds": 444.9
+}

@@ -43,6 +43,9 @@ import steinerdata  # noqa: E402
 import tarjandata  # noqa: E402
 import ucycledata  # noqa: E402
 import triedata  # noqa: E402
+import btreedata  # noqa: E402
+import bplusdata  # noqa: E402
+import rbtreedata  # noqa: E402
 
 
 def fmt_list(a):
@@ -618,10 +621,63 @@ def q_steiner():
     ]
 
 
+def q_btree():
+    m = 5
+    mn = (m + 1) // 2 - 1
+    h = 5
+    return [
+        mk("btree", 0, f"{m} 阶 B 树中，除根以外的结点至少要有几个关键码？",
+           str(mn), [str(mn + 1), str(m - 1), "1"],
+           f"非根结点至少 ⌈m/2⌉ = 3 个孩子，k 个孩子恰好 k−1 个关键码，所以至少 {mn} 个。", ("btree_min_keys", m)),
+        mk("btree", 1, f"高度 h = {h} 的 B 树，删除时左右兄弟都要检查，最坏需要多少次访外？",
+           str(btreedata.delete_cost(h)), [str(btreedata.insert_cost(h)), str(btreedata.delete_cost(h, both=False)),
+                                           str(2 * h + 1)],
+           "读路径 h、读兄弟 2(h−1)、写合并结果 h−1、写根 1，合计 4h−2 = 18。", ("btree_del_cost", h)),
+        mk("btree", 2, "B 树在什么情况下树高会增加一层？",
+           "插入使根结点分裂、产生新根时", ["叶子结点分裂时", "删除后两个兄弟合并时", "每插入 m 个关键码时"],
+           "分裂一路传到根，根分成两半再加一个新根；这是 B 树唯一长高的方式，所以所有叶子永远同层。"),
+    ]
+
+
+def q_bplus():
+    block, key, ptr = 4096, 4, 8
+    mk_ = bplusdata.max_keys(block, key, ptr)
+    return [
+        mk("bplus", 0, f"磁盘块 {block} 字节，关键码 {key} 字节，指针 {ptr} 字节，m 个关键码加 m+1 个指针装进一块，"
+                       "m 最大是多少？",
+           str(mk_), [str(mk_ + 1), str(block // key), str(block // (2 * ptr))],
+           "4m + 8(m+1) ≤ 4096，解得 m ≤ 340.67，取 340，孩子 341 个。", ("bplus_max_keys", block, key, ptr)),
+        mk("bplus", 1, "4 层 B+ 树，内部结点至多 100 个孩子，叶至多放 15 条记录，最多能存多少条记录？",
+           str(100 ** 3 * 15), [str(100 ** 4 * 15), str(100 ** 3), str(100 ** 2 * 15)],
+           "根以下三层内部扇出 100³ 个叶，每叶 15 条，共 1500 万条。", ("bplus_cap", 4, 100, 15)),
+        mk("bplus", 2, "按原书 11.4.2 的定义，B+ 树结点分裂时，父结点里多出来的关键码是怎么来的？",
+           "两半各自最大码的复写，下层仍保留", ["中位数上移，下层不再保留", "从兄弟结点借来", "取左半最小码上移"],
+           "B+ 树的内部关键码只是路标，分裂只复写不上移；B 树才是中位数上移、离开原层。"),
+    ]
+
+
+def q_rbtree():
+    n = 15
+    seq_h = rbtreedata.film()["seq_height"]
+    return [
+        mk("rbtree", 0, f"把 1, 2, …, {n} 依次插入一棵空红黑树（按原书两条插入规则），最后树高（只数内部结点）是多少？",
+           str(seq_h), [str(n), str(int(rbtreedata.bound(n))), "4"],
+           f"每次失衡就换色或取中位数重构，{n} 个数插完只有 {seq_h} 层，在上界 2·log₂(n+1) = 8 之内。",
+           ("rb_seq_height", n)),
+        mk("rbtree", 1, "插入时父结点和叔父结点都是红色，应该怎么调整？",
+           "父、叔父着黑，祖父着红，再把祖父当新结点往上检查", ["以祖父为轴旋转一次", "把新结点改成黑色",
+                                               "取三个结点的中位数重构"],
+           "只换色不改结构；祖父变红后可能与它的父结点冲突，问题上移两层，到根就把根涂回黑。"),
+        mk("rbtree", 2, "红黑树插入的新结点为什么一律着红？",
+           "着红不改变任何路径上的黑结点数", ["红结点查找更快", "保证根是黑色", "可以避免任何调整"],
+           "第三条约束（各路径黑结点数相同）不会被破坏，最多只违反「红不连红」，再用换色或重构修。"),
+    ]
+
+
 BUILDERS = [q_bigo, q_linked, q_infix, q_kmp, q_trav, q_bst, q_heap, q_huffman, q_forest, q_topo, q_dfstopo,
             q_ucycle,
-            q_dcycle, q_scc, q_tarjan, q_aoe, q_floyd, q_bford, q_mst, q_steiner, q_qsort, q_radix, q_hash, q_trie,
-            q_bit, q_manacher, q_slidemax]
+            q_dcycle, q_scc, q_tarjan, q_aoe, q_floyd, q_bford, q_mst, q_steiner, q_qsort, q_radix, q_btree, q_bplus,
+            q_rbtree, q_hash, q_trie, q_bit, q_manacher, q_slidemax]
 
 
 def build_all(with_checks=False) -> dict:

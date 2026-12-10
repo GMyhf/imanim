@@ -42,7 +42,10 @@ LESSONS = {"linked": ("linked.json", "linked_scene.py", "LinkedLesson"),
            "ucycle": ("ucycle.json", "ucycle_scene.py", "UCycleLesson"),
            "dcycle": ("dcycle.json", "dcycle_scene.py", "DCycleLesson"),
            "tarjan": ("tarjan.json", "tarjan_scene.py", "TarjanLesson"),
-           "steiner": ("steiner.json", "steiner_scene.py", "SteinerLesson")}
+           "steiner": ("steiner.json", "steiner_scene.py", "SteinerLesson"),
+           "btree": ("btree.json", "btree_scene.py", "BTreeLesson"),
+           "bplus": ("bplus.json", "bplus_scene.py", "BPlusLesson"),
+           "rbtree": ("rbtree.json", "rbtree_scene.py", "RBTreeLesson")}
 
 _spec = importlib.util.spec_from_file_location("cine_make", HERE.parent.parent / "cs101" / "cinematic" / "make.py")
 base = importlib.util.module_from_spec(_spec)

@@ -82,7 +82,7 @@ python cs101/cinematic/publish.py --course cs201                         # 只�
 python cs101/cinematic/publish.py --course cs201 kmp --dry-run           # 打印要在 Mac、中转上执行的脚本，不真改
 ```
 
-检查项：films.json 与 LESSONS 对得上；各片 sidecar 是 1080p、≤ 4 分钟、画面检查 0 处、`chapters` 键与 beats 一致；
+检查项：films.json 与 LESSONS 对得上；各片 sidecar 是 1080p、≤ 6 分钟（`MAX_SECONDS`，2026-12 从 4 分钟放宽）、画面检查 0 处、`chapters` 键与 beats 一致；
 `quiz.json` 片目与 films.json 一致且是 `quiz_gen.py` 的最新输出；两门课单元测试；片尾卡是否过时（sidecar 的 `endcard_info`
 与按当前 films.json 算出的不同）。中转上先把旧页面、题库、服务文件备份到 `/var/backups/anim-<时间>-<课程>/`，
 只有 `feedback_server.py`、`quiz-<课程>.json` 或 systemd 单元变了才重启反馈服务。反馈服务的片目取自 quiz.json，单元里不再写 `--films`。

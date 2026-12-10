@@ -31,28 +31,36 @@
 | 最小斯坦纳树：只连关键点 | 2026spring 图讲义 三、5.3 节 · 洛谷 P6192 | 3:48 |
 | 快速排序：力气花在分上 | 第 8 周 排序 5.1–5.2、5.4、5.6 节 | 3:21 |
 | 分配排序：不比较，直接算位置 | 第 8 周 排序 7.1、7.3 节 · 10.3 节 比较排序的下界 | 3:19 |
+| B 树：分裂向上长，合并向下缩 | 第 11 章 索引 11.4.1 节（图 11.5–11.8）· 课件 P28–P38；B 树代码为按教材文字算法补写 | 5:01 |
+| B+ 树：路标在上，记录在叶 | 第 11 章 索引 11.4.2–11.4.3 节（图 11.9–11.11）· dsa-modernization `code/ch11/bplus_tree` | 4:39 |
+| 红黑树：用颜色换平衡 | 第 11 章 索引 11.5 节（原书 11.6，图 11.16–11.20）· 课件 P63–P65；插入按原书规则补写 | 4:03 |
 | 散列表：把关键字算成地址 | 2026spring 散列表 1.2–1.5 节 · 练习 17968、17975 · dsa-modernization 10.3 | 3:58 |
 | 字典树：一个字母走一步 | 2026spring 第 6–8 周 树讲义 附录 B 前缀树 · LeetCode 2452 | 3:00 |
 | 树状数组：最低位的一 | 2026spring 第 2 周 树状数组 第 3 节与附录 A（LeetCode 307、OpenJudge 20018） | 3:57 |
 | Manacher：照镜子找回文 | 2026spring LC_top-100-liked M5 · 第 3 周讲义附录 B · LeetCode 5 | 3:17 |
 
 成片 mp4 不进 git，放 GitHub Releases `cs201-anim-2026fall`；`cs201/out/cs201_cine_<id>/` 里提交 sidecar、timing、
-marks、audit、asr、字幕与 preview.png。27 支画面检查均 0 处、都在 4 分钟以内（加片尾卡后 KMP、拓扑、MST、散列在 3:58 上下）；
+marks、audit、asr、字幕与 preview.png。27 支画面检查均 0 处、都在 4 分钟以内（加片尾卡后 KMP、拓扑、MST、散列在 3:58 上下）；第 11 周三支（B 树、B+ 树、红黑树）把插入删除过程讲完整，4:03–5:01，时长上限已放宽到 6 分钟，1080p 成片画面检查 0 处，配音校对只标出字母 B 转写成 bi，不是读错；
 送 TTS 前单个字母经读音词典改写后，配音校对只在渐进分析、字典树各标出一处字母转写写法（O→ou、an），Tarjan 片把 low 转写成 lou，都不是读错。
 
 ## 制作
 
 ```bash
 # 仓库根目录，环境同 CS101（Mac Studio 上：export PATH=$PWD/.venv/bin:/opt/homebrew/bin:/Library/TeX/texbin:$PATH）
-python cs201/cinematic/make.py --lesson kmp --quality draft    # 480p15 预览（id 见 make.py 的 LESSONS，共 27 支）
+python cs201/cinematic/make.py --lesson kmp --quality draft    # 480p15 预览（id 见 make.py 的 LESSONS，共 30 支）
 python cs201/cinematic/make.py --lesson kmp                    # 1080p60 成片 → cs201/out/cs201_cine_kmp/
-(cd cs201/cinematic && PYTHONPATH=../../cs101/cinematic python -m unittest test_*.py)   # 196 个对撞测试（含小测）
+(cd cs201/cinematic && PYTHONPATH=../../cs101/cinematic python -m unittest test_*.py)   # 214 个对撞测试（含小测）
 python cs101/cinematic/asr_check.py --course cs201 kmp         # 配音校对（Mac，mlx-whisper）
 ```
 
 `make.py` 只是一层壳：登记片目，把 `cs101/cinematic/make.py` 的 `HERE / OUT / LESSONS / PREFIX` 换成本课程的再调用它；
 渲染时 `cine.py` 所在目录经 `PYTHONPATH` 传给 manim，所以各片场景照常 `from cine import *`。
 `bst_scene.py` 从 `trav_scene.py` 复用 `TreeView`（结点横坐标 = 中序名次，纵坐标 = 深度），两者要一起改。
+`rbtree_scene.py` 的 `RBView` 也继承它，另外把「没有父边」画成透明短线：旧根旋转成孩子时，空 `VMobject` 每帧 `become(Line)`
+会多套一层子对象，几十帧后递归溢出（BST 片没有旧根变孩子的情形，所以没暴露）。
+`pagetree.py` 是多路树的页卡画法（B 树、B+ 树共用）：快照驱动，`morph()` 返回形变动画、播完调 `settle()`；
+结点的增删都用 `Transform` 而不是 `FadeIn/FadeOut`——后者作用在组内子对象上会把整个组拆散。
+`test_bplus.py` 里有一条现场编译教材 `demo.cpp` 对拍的测试，没有 g++ 或教材仓库时自动跳过；抄在测试里的 C++ 输出照样核对。
 
 ## 入口页
 

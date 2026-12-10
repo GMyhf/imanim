@@ -1,0 +1,31 @@
+{
+  "lesson": "rbtree",
+  "title": "红黑树：用颜色换平衡",
+  "source": "数据结构与算法（B）2026fall · 第11章 索引 11.5 节（原书11.6，图11.16–11.20）· 课件 P63–P65",
+  "voice": "zh-CN-YunxiNeural",
+  "tts": "edge-tts",
+  "quality": "fullhd",
+  "seconds": 242.22,
+  "speech_seconds": 230.38,
+  "beats": {
+    "title": 0.0,
+    "rules": 28.42,
+    "height": 49.78,
+    "insert": 77.45,
+    "case2": 101.0,
+    "case1": 127.57,
+    "demo": 157.95,
+    "seq": 191.33,
+    "recap": 210.38
+  },
+  "subtitles": 39,
+  "audit_issues": 0,
+  "endcard": 239.12,
+  "endcard_info": {
+    "next": "散列表：把关键字算成地址",
+    "last": false,
+    "url": "infomall.zhengmao.ltd/cs201-anim/"
+  },
+  "size_mb": 15.68,
+  "wall_seconds": 313.4
+}
