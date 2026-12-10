@@ -1,0 +1,31 @@
+{
+  "lesson": "splay",
+  "title": "AVL 删除与伸展树：两种保持矮的办法",
+  "source": "数据结构与算法（B）2026fall · 第12章 高级数据结构 12.4.2–12.4.3（图12.33–12.45）· 课件 P56–P69",
+  "voice": "zh-CN-YunxiNeural",
+  "tts": "edge-tts",
+  "quality": "fullhd",
+  "seconds": 319.93,
+  "speech_seconds": 308.18,
+  "beats": {
+    "title": 0.0,
+    "seven": 27.28,
+    "delete": 64.63,
+    "thin": 108.82,
+    "splay": 153.82,
+    "chain": 185.23,
+    "deep": 212.57,
+    "amort": 240.32,
+    "compare": 287.12
+  },
+  "subtitles": 56,
+  "audit_issues": 0,
+  "endcard": 316.83,
+  "endcard_info": {
+    "next": "线段树：把区间拆成对数个整块",
+    "last": false,
+    "url": "infomall.zhengmao.ltd/cs201-anim/"
+  },
+  "size_mb": 20.91,
+  "wall_seconds": 495.8
+}

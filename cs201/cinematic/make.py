@@ -45,7 +45,17 @@ LESSONS = {"linked": ("linked.json", "linked_scene.py", "LinkedLesson"),
            "steiner": ("steiner.json", "steiner_scene.py", "SteinerLesson"),
            "btree": ("btree.json", "btree_scene.py", "BTreeLesson"),
            "bplus": ("bplus.json", "bplus_scene.py", "BPlusLesson"),
-           "rbtree": ("rbtree.json", "rbtree_scene.py", "RBTreeLesson")}
+           "rbtree": ("rbtree.json", "rbtree_scene.py", "RBTreeLesson"),
+           "linindex": ("linindex.json", "linindex_scene.py", "LinIndexLesson"),
+           "invidx": ("invidx.json", "invidx_scene.py", "InvIdxLesson"),
+           "bitmap": ("bitmap.json", "bitmap_scene.py", "BitmapLesson"),
+           "sparse": ("sparse.json", "sparse_scene.py", "SparseLesson"),
+           "genlist": ("genlist.json", "genlist_scene.py", "GenListLesson"),
+           "alloc": ("alloc.json", "alloc_scene.py", "AllocLesson"),
+           "patricia": ("patricia.json", "patricia_scene.py", "PatriciaLesson"),
+           "optbst": ("optbst.json", "optbst_scene.py", "OptBSTLesson"),
+           "splay": ("splay.json", "splay_scene.py", "SplayLesson"),
+           "segtree": ("segtree.json", "segtree_scene.py", "SegTreeLesson")}
 
 _spec = importlib.util.spec_from_file_location("cine_make", HERE.parent.parent / "cs101" / "cinematic" / "make.py")
 base = importlib.util.module_from_spec(_spec)

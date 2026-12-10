@@ -31,25 +31,35 @@
 | 最小斯坦纳树：只连关键点 | 2026spring 图讲义 三、5.3 节 · 洛谷 P6192 | 3:48 |
 | 快速排序：力气花在分上 | 第 8 周 排序 5.1–5.2、5.4、5.6 节 | 3:21 |
 | 分配排序：不比较，直接算位置 | 第 8 周 排序 7.1、7.3 节 · 10.3 节 比较排序的下界 | 3:19 |
+| 线性索引：先查一张小表 | 第 11 章 索引 11.1–11.2 节 · dsa-modernization `code/ch11/linear_index` | 4:18 |
+| 倒排索引：从属性值找记录 | 第 11 章 索引 11.3 节 · dsa-modernization `code/ch11/inverted_index` | 3:37 |
 | B 树：分裂向上长，合并向下缩 | 第 11 章 索引 11.4.1 节（图 11.5–11.8）· 课件 P28–P38；B 树代码为按教材文字算法补写 | 5:01 |
 | B+ 树：路标在上，记录在叶 | 第 11 章 索引 11.4.2–11.4.3 节（图 11.9–11.11）· dsa-modernization `code/ch11/bplus_tree` | 4:39 |
 | 红黑树：用颜色换平衡 | 第 11 章 索引 11.5 节（原书 11.6，图 11.16–11.20）· 课件 P63–P65；插入按原书规则补写 | 4:03 |
+| 位图索引：查询就是逐字的按位运算 | 第 11 章 索引 11.5 节 · dsa-modernization `code/ch11/bitmap_index` | 4:56 |
+| 多维数组与稀疏矩阵：下标变地址，十字链表挂两条链 | 第 12 章 高级数据结构 12.1 节（图 12.1–12.2）· dsa-modernization `code/ch12/sparse_matrix` | 5:10 |
+| 广义表：共享之后，谁来回收 | 第 12 章 12.2.1、12.2.4 节 · 课件 P19–P22、P33–P35 · `code/ch12/gen_list`、`storage_recovery` | 4:12 |
+| 存储分配：挑块、分裂、合并 | 第 12 章 12.2.2–12.2.4 节 · 课件 P23–P33 · `code/ch12/optimal_bst`（句柄池）、`memory_allocator` | 4:03 |
+| Patricia 树：只在分歧的位上分支 | 第 12 章 12.3 节（图 12.16、12.19、12.20）· 课件 P36–P46；6 位整数版按讲义图补写 | 4:12 |
+| 最佳二叉搜索树：按权填一张区间表 | 第 12 章 12.4.1 节（算法 12.2，图 12.24–12.27）· 课件 P48–P55 | 4:41 |
+| AVL 删除与伸展树：两种保持矮的办法 | 第 12 章 12.4.2–12.4.3 节（图 12.33–12.45）· 课件 P56–P69 · `code/ch12/balanced_trees` | 5:20 |
+| 线段树：把区间拆成对数个整块 | 第 12 章 12.5 节 区间查询（补充）· 课件 P70–P76 · 2026spring 讲义 A1（课件代码原样插桩） | 4:08 |
 | 散列表：把关键字算成地址 | 2026spring 散列表 1.2–1.5 节 · 练习 17968、17975 · dsa-modernization 10.3 | 3:58 |
 | 字典树：一个字母走一步 | 2026spring 第 6–8 周 树讲义 附录 B 前缀树 · LeetCode 2452 | 3:00 |
 | 树状数组：最低位的一 | 2026spring 第 2 周 树状数组 第 3 节与附录 A（LeetCode 307、OpenJudge 20018） | 3:57 |
 | Manacher：照镜子找回文 | 2026spring LC_top-100-liked M5 · 第 3 周讲义附录 B · LeetCode 5 | 3:17 |
 
 成片 mp4 不进 git，放 GitHub Releases `cs201-anim-2026fall`；`cs201/out/cs201_cine_<id>/` 里提交 sidecar、timing、
-marks、audit、asr、字幕与 preview.png。27 支画面检查均 0 处、都在 4 分钟以内（加片尾卡后 KMP、拓扑、MST、散列在 3:58 上下）；第 11 周三支（B 树、B+ 树、红黑树）把插入删除过程讲完整，4:03–5:01，时长上限已放宽到 6 分钟，1080p 成片画面检查 0 处，配音校对只标出字母 B 转写成 bi，不是读错；
+marks、audit、asr、字幕与 preview.png。27 支画面检查均 0 处、都在 4 分钟以内（加片尾卡后 KMP、拓扑、MST、散列在 3:58 上下）；第 11 周三支（B 树、B+ 树、红黑树）把插入删除过程讲完整，4:03–5:01，时长上限已放宽到 6 分钟，1080p 成片画面检查 0 处，配音校对只标出字母 B 转写成 bi，不是读错；第 11 周另补线性索引、倒排索引、位图索引，第 12 周（高级数据结构）七支覆盖稀疏矩阵、广义表与回收、存储分配、Patricia、最佳 BST、AVL 删除与伸展树、线段树，3:37–5:20；
 送 TTS 前单个字母经读音词典改写后，配音校对只在渐进分析、字典树各标出一处字母转写写法（O→ou、an），Tarjan 片把 low 转写成 lou，都不是读错。
 
 ## 制作
 
 ```bash
 # 仓库根目录，环境同 CS101（Mac Studio 上：export PATH=$PWD/.venv/bin:/opt/homebrew/bin:/Library/TeX/texbin:$PATH）
-python cs201/cinematic/make.py --lesson kmp --quality draft    # 480p15 预览（id 见 make.py 的 LESSONS，共 30 支）
+python cs201/cinematic/make.py --lesson kmp --quality draft    # 480p15 预览（id 见 make.py 的 LESSONS，共 40 支）
 python cs201/cinematic/make.py --lesson kmp                    # 1080p60 成片 → cs201/out/cs201_cine_kmp/
-(cd cs201/cinematic && PYTHONPATH=../../cs101/cinematic python -m unittest test_*.py)   # 214 个对撞测试（含小测）
+(cd cs201/cinematic && PYTHONPATH=../../cs101/cinematic python -m unittest test_*.py)   # 287 个对撞测试（含小测）
 python cs101/cinematic/asr_check.py --course cs201 kmp         # 配音校对（Mac，mlx-whisper）
 ```
 

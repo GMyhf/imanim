@@ -1,0 +1,30 @@
+{
+  "lesson": "segtree",
+  "title": "线段树：把区间拆成对数个整块",
+  "source": "数据结构与算法（B）2026fall · 第12章 12.5 区间查询（补充）· 课件 P70–P76 · 春季讲义 A1",
+  "voice": "zh-CN-YunxiNeural",
+  "tts": "edge-tts",
+  "quality": "fullhd",
+  "seconds": 248.4,
+  "speech_seconds": 237.65,
+  "beats": {
+    "title": 0.0,
+    "prefix": 20.35,
+    "build": 50.53,
+    "query": 79.07,
+    "update": 118.73,
+    "lazy": 152.5,
+    "push": 190.25,
+    "compare": 222.0
+  },
+  "subtitles": 46,
+  "audit_issues": 0,
+  "endcard": 245.3,
+  "endcard_info": {
+    "next": "散列表：把关键字算成地址",
+    "last": false,
+    "url": "infomall.zhengmao.ltd/cs201-anim/"
+  },
+  "size_mb": 15.1,
+  "wall_seconds": 349.2
+}

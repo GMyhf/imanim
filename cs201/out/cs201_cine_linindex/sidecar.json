@@ -1,0 +1,32 @@
+{
+  "lesson": "linindex",
+  "title": "线性索引：先查一张小表",
+  "source": "数据结构与算法（B）2026fall · 第11章 索引 11.1–11.2 节（图11.1–11.3）· 课件 P4–P18 · dsa-modernization code/ch11/linear_index",
+  "voice": "zh-CN-YunxiNeural",
+  "tts": "edge-tts",
+  "quality": "fullhd",
+  "seconds": 258.45,
+  "speech_seconds": 245.76,
+  "beats": {
+    "title": 0.0,
+    "dense": 19.85,
+    "varlen": 42.92,
+    "multi": 68.83,
+    "count": 90.88,
+    "wide": 122.25,
+    "miss": 142.43,
+    "two": 166.22,
+    "tree": 194.15,
+    "recap": 231.35
+  },
+  "subtitles": 37,
+  "audit_issues": 0,
+  "endcard": 255.35,
+  "endcard_info": {
+    "next": "倒排索引：从属性值找记录",
+    "last": false,
+    "url": "infomall.zhengmao.ltd/cs201-anim/"
+  },
+  "size_mb": 17.01,
+  "wall_seconds": 379.1
+}

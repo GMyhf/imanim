@@ -1,0 +1,29 @@
+{
+  "lesson": "patricia",
+  "title": "Patricia 树：只在分歧的位上分支",
+  "source": "数据结构与算法（B）2026fall · 第12章 高级数据结构 12.3 节（图12.16、12.19、12.20）· 课件 P36–P46",
+  "voice": "zh-CN-YunxiNeural",
+  "tts": "edge-tts",
+  "quality": "fullhd",
+  "seconds": 251.95,
+  "speech_seconds": 242.02,
+  "beats": {
+    "title": 0.0,
+    "bintrie": 28.97,
+    "compress": 63.48,
+    "bits": 95.65,
+    "insert": 138.3,
+    "search": 196.35,
+    "recap": 224.6
+  },
+  "subtitles": 38,
+  "audit_issues": 0,
+  "endcard": 248.85,
+  "endcard_info": {
+    "next": "最佳二叉搜索树：按权填一张区间表",
+    "last": false,
+    "url": "infomall.zhengmao.ltd/cs201-anim/"
+  },
+  "size_mb": 15.58,
+  "wall_seconds": 411.2
+}

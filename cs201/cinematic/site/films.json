@@ -510,6 +510,44 @@
    "topic": "索引",
    "films": [
     {
+     "id": "linindex",
+     "dir": "cs201_cine_linindex",
+     "title": "线性索引：先查一张小表",
+     "desc": "稠密与稀疏、变长记录；多级索引逐层 250→63→16→4→1 共四层，索引页改成 64 项只剩两层；稠密索引查不到只读一页；两级索引管 15M 条；静态多分树的扇出与批量装入",
+     "src": "第11章 11.1–11.2 · code/ch11/linear_index",
+     "chapters": {
+      "title": "主文件与小表",
+      "dense": "稠密与稀疏",
+      "varlen": "变长记录",
+      "multi": "多级索引",
+      "count": "250→63→16→4→1",
+      "wide": "每页 64 项",
+      "miss": "查不到时",
+      "two": "两级索引 15M",
+      "tree": "扇出与批量装入",
+      "recap": "小结"
+     },
+     "href": "https://github.com/GMyhf/2026fall-cs201/blob/main/courseware/video/ch11_narration.md"
+    },
+    {
+     "id": "invidx",
+     "dir": "cs201_cine_invidx",
+     "title": "倒排索引：从属性值找记录",
+     "desc": "属性倒排表；双指针求交逐步演示，代价 n+m，多表先交最短；或是归并，非要相对全集求差；正文倒排存位置，短语 quick brown 只命中 1 号",
+     "src": "第11章 11.3 · code/ch11/inverted_index",
+     "chapters": {
+      "title": "反过来查",
+      "lists": "属性倒排表",
+      "intersect": "双指针求交",
+      "cost": "n+m 与最短表",
+      "ornot": "或与非",
+      "text": "正文倒排",
+      "phrase": "短语查询",
+      "recap": "小结"
+     },
+     "href": "https://github.com/GMyhf/2026fall-cs201/blob/main/courseware/video/ch11_narration.md"
+    },
+    {
      "id": "btree",
      "dir": "cs201_cine_btree",
      "title": "B 树：分裂向上长，合并向下缩",
@@ -567,6 +605,161 @@
       "recap": "小结"
      },
      "href": "https://github.com/GMyhf/2026fall-cs201/blob/main/courseware/video/ch11_narration.md"
+    },
+    {
+     "id": "bitmap",
+     "dir": "cs201_cine_bitmap",
+     "title": "位图索引：查询就是逐字的按位运算",
+     "desc": "每个取值一条位串（原书 11.5，教材 modern.hpp 原样插桩、与 C++ demo 逐行对拍）；原书销售记录 State=NY 且 Class=A 逐位相与得第 1、5 条；200 条记录的是否及格占 8 个字，取反只做 4 次字运算；不掩尾部会冒出 56 条幽灵记录；稀疏位图 16 字游程压到 4 字、0/1 交替的反而膨胀到 32 字；签名文件 200 篇查 w7，候选 133、真命中 66、假阳性 67、假阴性 0。",
+     "src": "第 11 章 索引 11.5 节 · dsa-modernization code/ch11/bitmap_index",
+     "chapters": {
+      "title": "开场",
+      "vectors": "一个域一组位向量",
+      "andor": "NY 且 A",
+      "words": "200 条 4 个字",
+      "mask": "尾部掩码",
+      "rle": "游程压缩",
+      "sig": "签名文件",
+      "fp": "假阳性与假阴性",
+      "recap": "小结"
+     },
+     "href": "https://github.com/GMyhf/2026fall-cs201/blob/main/courseware/video/ch11_narration.md"
+    }
+   ]
+  },
+  {
+   "week": 12,
+   "topic": "高级数据结构",
+   "films": [
+    {
+     "id": "sparse",
+     "dir": "cs201_cine_sparse",
+     "title": "多维数组与稀疏矩阵：下标变地址，十字链表挂两条链",
+     "desc": "行优先、列优先把多维下标摊成一条线；int A[2][3][4] 的 A[1][2][3] 跨度 12、4、1 合计 23 个元素、92 字节，霍纳法 1→5→23；列优先碰巧也是 23，换 (1,0,0) 才分得开；4 阶下三角 (3,1) 落在 7，对称矩阵 (1,3) 先对调；十字链表（教材 modern.hpp 原样插桩）覆盖、插入、删除三步各维护两条链；200×200 对角矩阵扫第 7 列只走 3 个结点。",
+     "src": "第 12 章 高级数据结构 12.1 节（图 12.1–12.2）· dsa-modernization code/ch12/sparse_matrix",
+     "chapters": {
+      "title": "开场",
+      "addr3": "三维地址",
+      "colmajor": "列优先",
+      "tri": "三角与对称",
+      "cross": "十字链表",
+      "update": "覆盖",
+      "insert": "插入",
+      "erase": "删除",
+      "cost": "三种存法",
+      "recap": "小结"
+     },
+     "href": "https://github.com/GMyhf/2026fall-cs201/blob/main/courseware/video/ch12_narration.md"
+    },
+    {
+     "id": "genlist",
+     "dir": "cs201_cine_genlist",
+     "title": "广义表：共享之后，谁来回收",
+     "desc": "头尾分解与长度/深度/原子数；线性表、纯表、再入表、循环表；GenNode 与 cons；共享子表靠引用计数只删一次；计数收不回环，标记–清除用显式栈按可达性回收。",
+     "src": "第12章 12.2.1、12.2.4 · code/ch12/gen_list、storage_recovery",
+     "chapters": {
+      "title": "开场",
+      "headtail": "表头与表尾",
+      "kinds": "四类广义表",
+      "node": "GenNode 与 cons",
+      "share": "共享与引用计数",
+      "cycle": "环：计数掉不到零",
+      "mark": "标记–清除",
+      "recap": "小结"
+     },
+     "href": "https://github.com/GMyhf/2026fall-cs201/blob/main/courseware/video/ch12_narration.md"
+    },
+    {
+     "id": "alloc",
+     "dir": "cs201_cine_alloc",
+     "title": "存储分配：挑块、分裂、合并",
+     "desc": "等长结点的句柄池（空闲栈、两道闸）；空闲区 500、200、300、600 请求 212，首次/最佳/最差适应各挑哪块；够大就分裂；外部碎片看最大空闲块；释放先合右再合左；失败时拒绝、压缩或回收。",
+     "src": "第12章 12.2.2–12.2.4 · code/ch12/optimal_bst（ReusableNodePool）、memory_allocator",
+     "chapters": {
+      "title": "开场",
+      "pool": "句柄池",
+      "guard": "归还的两道闸",
+      "fit": "三种适应策略",
+      "select": "select：一个比较符号",
+      "split": "分裂与两种碎片",
+      "frag": "外部碎片",
+      "merge": "先合右再合左",
+      "fail": "分配失败时",
+      "recap": "小结"
+     },
+     "href": "https://github.com/GMyhf/2026fall-cs201/blob/main/courseware/video/ch12_narration.md"
+    },
+    {
+     "id": "patricia",
+     "dir": "cs201_cine_patricia",
+     "title": "Patricia 树：只在分歧的位上分支",
+     "desc": "二叉搜索树按存入的关键码分解，升序插入退化成七层的链；Trie 按关键码空间分解，二叉 Trie 把 [0, 64) 逐层对半分，根到叶的 0/1 串就是二进制前缀；Patricia 压掉只有一个孩子的结点，内部结点只记位号，七个数只剩六个内部结点；按位取值，'a' 与 'c' 第一次不同在第 6 位，越过键长读 0 让 a 与 ab 也能分开；依次插入 can、car、cat、do：降到叶求首个不同位（19、21、5），再从根重走插到位号递增处，三个内部结点对字母 Trie 的七个结点；查 car 命中，查 ca 落到 can，必须再比一次完整关键码。",
+     "src": "第 12 章 高级数据结构 12.3 节（图 12.16、12.19、12.20）· 课件 P36–P46（教材 code/ch12/trie 的 Patricia 逐函数插桩，与 C++ 演示输出对拍）",
+     "chapters": {
+      "title": "两种分解",
+      "bintrie": "二叉 Trie",
+      "compress": "压掉单孩子",
+      "bits": "按位取值",
+      "insert": "插入",
+      "search": "查找",
+      "recap": "小结"
+     },
+     "href": "https://github.com/GMyhf/2026fall-cs201/blob/main/courseware/video/ch12_narration.md"
+    },
+    {
+     "id": "optbst",
+     "dir": "cs201_cine_optbst",
+     "title": "最佳二叉搜索树：按权填一张区间表",
+     "desc": "A、B、C 六种插入次序只长出五种形状，一般是卡特兰数；扩充二叉树补上外部结点，带权平均比较次数 = (Σp·(层+1) + Σq·层) / W；等权时尽量平衡，不等权时以 A 为根的歪树 29/17 胜过最平衡的 33/17；最佳树的子树也是最佳树，C(i,j) = W(i,j) + min{C(i,k−1) + C(k,j)}；算法 12.2 三层循环按区间长度递增填表；p = 1,5,4,3、q = 5,4,3,2,1 逐格核算，最后一格四个候选根 68、57、62、71，取 57、根为 2；按根表重建，与穷举 14 种形状的结果一致。",
+     "src": "第 12 章 高级数据结构 12.4.1 节（算法 12.2，图 12.24–12.27）· 课件 P48–P55（教材 code/ch12/optimal_bst 原样插桩，与穷举所有形状对撞）",
+     "chapters": {
+      "title": "形状与次序",
+      "extend": "扩充二叉树",
+      "unequal": "不等权",
+      "optsub": "最优子结构",
+      "code": "算法 12.2",
+      "table": "逐层填表",
+      "rebuild": "重建",
+      "recap": "小结"
+     },
+     "href": "https://github.com/GMyhf/2026fall-cs201/blob/main/courseware/video/ch12_narration.md"
+    },
+    {
+     "id": "splay",
+     "dir": "cs201_cine_splay",
+     "title": "AVL 删除与伸展树：两种保持矮的办法",
+     "desc": "平衡因子与插入只转一次；7 个部分按中序排成一行再重组，说明四种旋转为什么一定对；最瘦 AVL 树删 12，先在 11、再在根 8 各右旋一次，树高 5→4，删除可能每层都转；最瘦 AVL 树结点数 1、2、4、7、12、20、33（斐波那契数减一），高度 ≤ 1.44 log₂n；伸展树的单旋、一字形、之字形；1 到 7 的右链访问 7，伸展后树高 7→5，逐层单旋仍是 7；40 从第 7 层升到根；顺序插入 1 到 8 成链后访问 1，说明均摊与半伸展；最佳 BST、AVL、伸展树、红黑树对照。",
+     "src": "第 12 章 高级数据结构 12.4.2–12.4.3（图 12.33–12.45）· 课件 P56–P69（教材 modern.hpp 插桩）",
+     "chapters": {
+      "title": "开场",
+      "seven": "七个部分",
+      "delete": "AVL 删除",
+      "thin": "最瘦 AVL",
+      "splay": "三种旋转",
+      "chain": "折短长链",
+      "deep": "第 7 层升到根",
+      "amort": "均摊",
+      "compare": "对照"
+     },
+     "href": "https://github.com/GMyhf/2026fall-cs201/blob/main/courseware/video/ch12_narration.md"
+    },
+    {
+     "id": "segtree",
+     "dir": "cs201_cine_segtree",
+     "title": "线段树：把区间拆成对数个整块",
+     "desc": "前缀和查询 O(1)、修改 O(n)；迭代线段树 2n 个格子自底向上建树；查询 [2,7) 两端一起往上爬，取 14、5、6 号格子得 22；改 a[2]=9 只碰 4 个格子；只要结合律，max 版查到 4；递归线段树 add(1,5,10) 只在 3 个结点记 Lazy 账，根 86；查 [2,6] 得 62 不用下传，查 [3,4] 下传后得 29；树状数组、迭代线段树、递归 + Lazy 对照。",
+     "src": "第 12 章 12.5 区间查询（补充）· 课件 P70–P76 · 春季讲义 A1（课件代码原样插桩）",
+     "chapters": {
+      "title": "开场",
+      "prefix": "前缀和",
+      "build": "2n 个格子",
+      "query": "区间查询",
+      "update": "单点修改",
+      "lazy": "Lazy 记账",
+      "push": "下传",
+      "compare": "对照"
+     },
+     "href": "https://github.com/GMyhf/2026fall-cs201/blob/main/courseware/video/ch12_narration.md"
     }
    ]
   },

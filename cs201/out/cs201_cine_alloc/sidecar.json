@@ -1,0 +1,32 @@
+{
+  "lesson": "alloc",
+  "title": "存储分配：挑块、分裂、合并",
+  "source": "数据结构与算法（B）2026fall · 第12章 高级数据结构 12.2.2–12.2.4 节（图12.10–12.13）· 课件 P23–P33 · dsa-modernization code/ch12/optimal_bst（ReusableNodePool、demo.cpp）、memory_allocator（modern.hpp、test.cpp）",
+  "voice": "zh-CN-YunxiNeural",
+  "tts": "edge-tts",
+  "quality": "fullhd",
+  "seconds": 242.6,
+  "speech_seconds": 229.82,
+  "beats": {
+    "title": 0.0,
+    "pool": 14.78,
+    "guard": 51.48,
+    "fit": 72.6,
+    "select": 108.53,
+    "split": 131.07,
+    "frag": 160.27,
+    "merge": 181.38,
+    "fail": 206.05,
+    "recap": 221.93
+  },
+  "subtitles": 36,
+  "audit_issues": 0,
+  "endcard": 239.5,
+  "endcard_info": {
+    "next": "Patricia 树：只在分歧的位上分支",
+    "last": false,
+    "url": "infomall.zhengmao.ltd/cs201-anim/"
+  },
+  "size_mb": 16.43,
+  "wall_seconds": 353.1
+}

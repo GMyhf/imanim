@@ -1,0 +1,30 @@
+{
+  "lesson": "optbst",
+  "title": "最佳二叉搜索树：按权填一张区间表",
+  "source": "数据结构与算法（B）2026fall · 第12章 高级数据结构 12.4.1 节（算法12.2，图12.24–12.27）· 课件 P48–P55",
+  "voice": "zh-CN-YunxiNeural",
+  "tts": "edge-tts",
+  "quality": "fullhd",
+  "seconds": 281.43,
+  "speech_seconds": 270.58,
+  "beats": {
+    "title": 0.0,
+    "extend": 27.83,
+    "unequal": 64.65,
+    "optsub": 114.3,
+    "code": 153.95,
+    "table": 191.98,
+    "rebuild": 237.58,
+    "recap": 258.75
+  },
+  "subtitles": 40,
+  "audit_issues": 0,
+  "endcard": 278.33,
+  "endcard_info": {
+    "next": "AVL 删除与伸展树：两种保持矮的办法",
+    "last": false,
+    "url": "infomall.zhengmao.ltd/cs201-anim/"
+  },
+  "size_mb": 17.94,
+  "wall_seconds": 472.7
+}

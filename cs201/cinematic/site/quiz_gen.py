@@ -46,6 +46,16 @@ import triedata  # noqa: E402
 import btreedata  # noqa: E402
 import bplusdata  # noqa: E402
 import rbtreedata  # noqa: E402
+import linindexdata  # noqa: E402
+import invidxdata  # noqa: E402
+import bitmapdata  # noqa: E402
+import sparsedata  # noqa: E402
+import genlistdata  # noqa: E402
+import allocdata  # noqa: E402
+import patriciadata  # noqa: E402
+import optbstdata  # noqa: E402
+import splaydata  # noqa: E402
+import segtreedata  # noqa: E402
 
 
 def fmt_list(a):
@@ -674,10 +684,243 @@ def q_rbtree():
     ]
 
 
+def q_linindex():
+    n, rpp, epp = 1000, 4, 4
+    idx = linindexdata.MultiLevelIndex(linindexdata.SPARSE, rpp, epp)
+    idx.load(linindexdata.demo_records())
+    idx.reset_counters()
+    idx.find(5000)
+    reads = idx.page_reads()
+    two = linindexdata.two_level_capacity(4096, 68, 8)
+    return [
+        mk("linindex", 0, f"{n} 条记录按关键码排好，每个数据页放 {rpp} 条；稀疏索引每页一项，每个索引页也只放 {epp} 项，"
+                          "逐层往上建到只剩一页（常驻内存）。查一条记录要读几页磁盘？",
+           str(reads), [str(reads + 1), str(reads - 1), str(n // rpp)],
+           "数据页 250 → 各层索引 63、16、4、1 页；顶层在内存，三层索引各读一页再读数据页，共 4 页。",
+           ("linindex_reads", n, rpp, epp)),
+        mk("linindex", 1, "磁盘块 4096 字节，记录 68 字节，索引项 8 字节。两级线性索引（顶层一块）最多能管多少条记录？",
+           str(two["records"]), [str(two["data_blocks"]), str(two["per_index"] * two["per_data"]),
+                                 str(two["per_index"] ** 3 * two["per_data"])],
+           "一块 60 条记录、512 项；512 × 512 = 256K 个数据块，再乘 60，约 15M 条。", ("linindex_two", 4096, 68, 8)),
+        mk("linindex", 2, "稠密索引查一个不存在的关键码，为什么可以一个数据页都不读？",
+           "每条记录都有索引项，索引里查不到就一定不存在",
+           ["数据页都常驻内存", "主文件按关键码排好序", "索引项里存了整条记录"],
+           "稀疏索引只知道记录可能在哪一页，必须读上那一页才知道在不在；稠密索引逐条记录建项，查不到即可断定没有。"),
+    ]
+
+
+def q_invidx():
+    cs, en = [310, 330, 341], [310, 421]
+    cmp_ = len(invidxdata.intersect_steps(cs, en)[0]) - 1
+    every = [310, 330, 341, 421]
+    nots = invidxdata.difference(every, en)
+    text = invidxdata.text_index()
+    hits = text.phrase_query(["quick", "brown"])
+    fmt = lambda ds: ", ".join(f"{d:04d}" for d in ds)  # noqa: E731
+    return [
+        mk("invidx", 0, "计算机系的倒排表是 0310, 0330, 0341，英语专长的是 0310, 0421。用双指针求交，一共比较几次？",
+           str(cmp_), [str(len(cs) * len(en)), str(len(cs) + len(en)), "2"],
+           "310=310 输出；330<421 移左；341<421 移左；左表走完。共 3 次，不超过 n+m。",
+           ("invidx_cmp", "310,330,341", "310,421")),
+        mk("invidx", 1, "全体职工 0310, 0330, 0341, 0421，英语专长的倒排表是 0310, 0421。「不擅长英语」的结果是？",
+           fmt(nots), [fmt(en), "查不出来：倒排表里没有「不擅长」这一项", "0330, 0341, 0421"],
+           "非要相对全集求差：全集减去英语专长表，剩 0330、0341。",
+           ("invidx_not", "310,330,341,421", "310,421")),
+        mk("invidx", 2, "1 号文档 the quick brown fox，2 号文档 the brown quick fox。短语查询 quick brown 命中哪些？",
+           "只有 1 号" if hits == [1] else str(hits), ["1 号和 2 号", "只有 2 号", "都不命中"],
+           "两篇都含这两个词，但只有 1 号里 brown 的位置正好是 quick 的后一位；不存位置就分不出来。",
+           ("invidx_phrase", "the quick brown fox|the brown quick fox", "quick brown")),
+    ]
+
+def q_splay():
+    thin6 = splaydata.thin_counts(6)[-1]
+    chain_h = splaydata.film()["chain_height"]
+    return [
+        mk("splay", 0, "高度为 6 的 AVL 树（叶子高度记 1）最少有多少个结点？",
+           str(thin6), ["32", "21", "13"],
+           f"最瘦的 AVL 树满足 N(h) = N(h−1) + N(h−2) + 1：1, 2, 4, 7, 12, {thin6}，正好是斐波那契数减一。",
+           ("avl_thin", 6)),
+        mk("splay", 1, "伸展树是一条 1 到 7 的右链（根是 1），访问 7 并把它伸展到根之后，树高是多少？",
+           str(chain_h), ["7", "3", "4"],
+           "自底向上连做三次一字形（先转祖父、再转父亲），链被折短，树高 7 → 5；逐层单旋转则仍是高 7 的链。",
+           ("splay_chain", 7)),
+        mk("splay", 2, "AVL 树的删除和插入相比，最大的不同是什么？",
+           "旋转后子树可能变矮，祖先接连失衡，最坏每层都要转", ["删除不需要任何旋转", "删除最多旋转一次",
+                                               "删除只会让平衡因子变成 ±1"],
+           "插入一次单旋或双旋就恢复原高度；删除后的旋转可能让子树矮一层，失衡沿路径一直传到根。"),
+    ]
+
+
+def q_segtree():
+    a = segtreedata.DATA
+    tree = segtreedata.SegmentTree(a).tree
+    lz = segtreedata.LazySegTree(a)
+    lz.log = []
+    lz.add(1, 5, 10)
+    tags = sum(e[0] == "tag" for e in lz.log)
+    return [
+        mk("segtree", 0, f"迭代线段树（2n 个格子，叶子在 [n, 2n)）存 {a} 的区间和，tree[3] 是多少？",
+           str(tree[3]), ["12", "14", "36"],
+           "tree[3] 的孩子是 6、7，往下是叶子 12..15，即 a[4..7] = 7 + 3 + 6 + 8 = 24。",
+           ("seg_node", tuple(a), 3)),
+        mk("segtree", 1, f"递归线段树存 {a}，执行 add(1, 5, 10)（闭区间每个数加 10），一共在几个结点上打了 Lazy 标记？",
+           str(tags), ["5", "2", "4"],
+           "[1,5] 拆成被完全覆盖的极大结点 [1]、[2,3]、[4,5]，只在这三处记账就返回。",
+           ("lazy_tags", len(a), 1, 5)),
+        mk("segtree", 2, "迭代线段树能直接做区间最大值，树状数组却不能，根本原因是什么？",
+           "线段树只要求运算满足结合律，树状数组靠前缀相减需要逆运算", ["线段树的空间更大",
+                                                  "树状数组下标从 1 开始", "最大值不满足结合律"],
+           "树状数组的区间值是两个前缀相减得到的；max 没有逆运算，减不出来。线段树把区间拆成整块直接合并。"),
+    ]
+
+def q_patricia():
+    diff = patriciadata._first_differing_bit("b", "d")
+    words = ["apple", "apply", "ape", "bat", "bath"]
+    t = patriciadata.PatriciaTree()
+    for w in words:
+        t.insert(w)
+    return [
+        mk("patricia", 0, "关键码按字节看成位串，最高位在前、位号从 0 数起。字符 b（0x62）与 d（0x64）第一次不同在第几位？",
+           str(diff), [str(diff + 1), str(diff - 1), "7"],
+           "b = 01100010，d = 01100100，前 5 位相同，第 5 位 b 是 0、d 是 1。", ("pat_diff", "b", "d")),
+        mk("patricia", 1, "把 apple、apply、ape、bat、bath 五个词插入一棵空 Patricia 树，内部结点有几个？",
+           str(t.internal_count()), [str(patriciadata.trie_nodes(words)), str(len(words)), "3"],
+           "Patricia 每插入一个新键恰好多一个内部结点和一个叶，内部结点数恒为键数减一；"
+           "同样五个词的字母 Trie 要 11 个结点。", ("pat_internal", *words)),
+        mk("patricia", 2, "Patricia 树查找沿位下降到叶以后，为什么还要和叶上的完整关键码再比一次？",
+           "路上只看了少数几位，路径相同不代表关键码相同", ["叶上可能存着重复的关键码", "为了统计查找长度",
+                                              "位号可能沿路径递减"],
+           "下降只检查内部结点记的那几位，其余位全部跳过；不比一次，ca 这种不在树里的词也会落到 can 上被误判命中。"),
+    ]
+
+
+def q_optbst():
+    p, q = [2, 6, 1, 3], [3, 1, 2, 1, 2]
+    cost, root = optbstdata.optimal_bst(p, q)
+    n = len(p)
+    return [
+        mk("optbst", 0, f"4 个关键码的成功权 p = {', '.join(map(str, p))}，失败权 q = {', '.join(map(str, q))}。"
+                        "按「Σp·(层+1) + Σq·外部层」（根在第 0 层）算，最佳二叉搜索树的总代价是多少？",
+           str(cost[0][n]), ["47", "42", str(sum(p) + sum(q))],
+           f"区间 DP 的最后一格取根 {root[0][n]}，代价 {cost[0][n]}；以 3 为根的最平衡形状是 47，"
+           f"{sum(p) + sum(q)} 只是总权 W。", ("obst_cost", tuple(p), tuple(q))),
+        mk("optbst", 1, "4 个互不相同的关键码，一共能组成多少种不同形状的二叉搜索树？",
+           "14", ["24", "16", "12"],
+           "Catalan 数 C(8,4)/5 = 14；24 种插入次序里有的会长出同一棵树。", ("catalan", 4)),
+        mk("optbst", 2, "递推式 C(i,j) = W(i,j) + min{C(i,k−1) + C(k,j)} 里，为什么要加整段总权 W(i,j)？",
+           "两棵子树挂到新根下，区间里每次查找都多比较一次", ["为了把根自己的权算进去，只加 p_k 就够",
+                                                "防止代价表出现 0", "W(i,j) 是选根的枚举次数"],
+           "子树里每个关键码和外部结点都深了一层，成功、失败查找各多比一次，合计正好是这一段的全部权。"),
+    ]
+
+def q_bitmap():
+    n = 300
+    tail = (-n) % 64
+    idx = bitmapdata.BitmapIndex()
+    for i in range(5000):
+        idx.add_record("命中" if i in (0, 4999) else "其他")
+    words = len(idx.bitmap("命中"))
+    enc = len(bitmapdata.run_length_encode(idx.bitmap("命中")))
+    return [
+        mk("bitmap", 0, f"{n} 条记录的位图（64 位机器字）做 NOT，最后一个字里要掩掉多少个位？",
+           str(tail), [str(n % 64), "0", str(64 - tail // 2)],
+           f"{n} = 4×64 + 44，最后一个字只用了低 44 位，其余 20 位取反后变 1，必须用 (1<<44)−1 掩掉。",
+           ("bitmap_tail", n)),
+        mk("bitmap", 1, "5000 条记录只有第 0 条和最后一条命中，命中位图做字级游程压缩（每段记 次数, 字值）后共几个字？",
+           str(enc), [str(words), "4", str(2 * words)],
+           f"⌈5000/64⌉ = {words} 个字：首字非零、中间 77 个全零、末字非零，三段各两个字，共 {enc} 个。",
+           ("bitmap_rle", 5000, (0, 4999))),
+        mk("bitmap", 2, "签名文件的候选集与真正含查询词的文档集合是什么关系？",
+           "候选集包含全部真结果，可能多出假阳性", ["两者总是相等", "候选集可能漏掉真结果，但不会多",
+                                       "两者没有固定关系"],
+           "文档含这个词，它的位一定已或进签名，所以绝不假阴性；别的词凑巧占满这些位就成了假阳性，要回原文确认。"),
+    ]
+
+
+def q_sparse():
+    dims, idx = (3, 4, 5), (2, 1, 3)
+    off = sparsedata.row_major(idx, dims) * 4
+    k = sparsedata.sym_index(1, 4)
+    return [
+        mk("sparse", 0, "int A[3][4][5] 按行优先存放（int 占 4 字节），A[2][1][3] 相对首地址的字节偏移是多少？",
+           str(off), [str(off // 4), str(sparsedata.col_major(idx, dims) * 4), str((2 * 20 + 3 * 5 + 1) * 4)],
+           "跨度是 20、5、1：2×20 + 1×5 + 3 = 48 个元素，乘 4 字节得 192。", ("addr_row", dims, idx, 4)),
+        mk("sparse", 1, "5 阶对称矩阵按下三角（含对角线）行优先压缩成一维数组，a[1][4] 存在第几个位置（从 0 起）？",
+           str(k), ["5", "10", "15"],
+           "1 < 4 在上三角，先对调成 a[4][1]：(16 + 4)/2 + 1 = 11。", ("tri_sym", 1, 4)),
+        mk("sparse", 2, "十字链表删除一个非零元时，为什么列链上的前驱要从列头往下现找？",
+           "结点只存后继不存前驱；行链前驱在行内定位时已顺带记下",
+           ["列链是按值有序的", "列头指针数组不能随机访问", "为了顺便统计该列非零元个数"],
+           "set 先沿行链定位，前驱随手记下；列链没走过，只能从列头往下找到指向目标的那个结点。"),
+    ]
+
+def q_genlist():
+    s = "((a,b),(c,(d,e)),f)"
+    L = genlistdata.GenList.parse(s)
+    n, d, at = L.length(), L.depth(), L.atom_count()
+    heap = genlistdata.MarkSweepHeap()
+    obj = {k: heap.allocate(k) for k in "ABCDE"}
+    for u, v in ("AB", "BA", "CD", "DC", "EC"):
+        genlistdata.MarkSweepHeap.link(obj[u], obj[v])
+    got = heap.collect([obj["A"]])
+    return [
+        mk("genlist", 0, f"广义表 {s} 的长度、深度、原子数依次是多少？",
+           f"{n}、{d}、{at}", [f"{at}、{d}、{n}", f"{n}、{d + 1}、{at}", f"{n + 2}、{d}、{at}"],
+           "长度只数最外层 3 个元素；深度看括号最深嵌套 3 层；原子要走遍所有层，a 到 f 共 6 个。",
+           ("gl_stats", s)),
+        mk("genlist", 1, "非空广义表 (b,c) 的表尾是什么？",
+           "(c)", ["c", "b", "()"],
+           "表尾是去掉表头之后剩下的那个表，永远是表，所以是只含 c 的表 (c)，不是原子 c。"),
+        mk("genlist", 2, "堆里有 A、B、C、D、E，边为 A→B、B→A、C→D、D→C、E→C，根集只有 A。"
+                         "标记–清除一轮回收几个对象？",
+           str(got), ["0", "1", "2"],
+           "从 A 只能走到 B；C、D、E 都够不着根，一起回收——C 被两处指着也照样回收，判生死看可达性不看引用数。",
+           ("ms_reclaim", "AB BA CD DC EC", "A")),
+    ]
+
+
+def q_alloc():
+    holes, req = (400, 150, 250, 700), 230
+
+    def pick(fit):
+        a = allocdata.BoundaryAllocator(sum(holes) + 50 * (len(holes) + 1))
+        a.allocate(50, allocdata.FIRST)
+        hs = []
+        for h in holes:
+            hs.append(a.allocate(h, allocdata.FIRST))
+            a.allocate(50, allocdata.FIRST)
+        for h in hs:
+            a.release(h)
+        sizes = {o: s for o, s in a.free_blocks()}
+        off = a.allocate(req, fit)
+        return f"{sizes[off]}，剩 {sizes[off] - req}"
+    pool = allocdata.ReusableNodePool(3)
+    pool.acquire("A"), pool.acquire("B"), pool.release(0), pool.release(1)
+    slot = pool.acquire("C")
+    return [
+        mk("alloc", 0, f"空闲区依次是 {'、'.join(map(str, holes))} 字节（中间被已分配块隔开），请求 {req} 字节。"
+                       "最佳适应挑中哪一块、剩下多少？",
+           pick(allocdata.BEST), [pick(allocdata.FIRST), pick(allocdata.WORST), "150，剩 0"],
+           "最佳适应在够大的块（400、250、700）里挑最小的 250，切走 230 剩 20；首次适应挑 400，最差适应挑 700。",
+           ("alloc_fit", holes, req, "Best")),
+        mk("alloc", 1, "容量 3 的句柄池（构造时槽号从大到小入栈）：申请 A、申请 B、归还槽 0、归还槽 1，再申请 C。"
+                       "C 拿到几号槽？",
+           f"槽 {slot}", ["槽 0", "槽 2", "槽 1", "申请失败"],
+           "空闲栈后进先出：最后归还的槽 1 在栈顶，C 拿到槽 1。",
+           ("pool_seq", 3, "+A +B -0 -1 +C")),
+        mk("alloc", 2, "教材的合并函数为什么要先合右邻、再合左邻？",
+           "先合左会删掉当前项，再用原下标看右邻就看错了位置",
+           ["右邻一定比左邻大", "先合右扫描次数更少", "左邻空闲的情况不会出现"],
+           "合右删的是下标 i+1，当前下标 i 不动；先合左删掉 i 以后，原来的 i+1 已经挪到 i，下标就错了。"),
+    ]
+
+
 BUILDERS = [q_bigo, q_linked, q_infix, q_kmp, q_trav, q_bst, q_heap, q_huffman, q_forest, q_topo, q_dfstopo,
             q_ucycle,
-            q_dcycle, q_scc, q_tarjan, q_aoe, q_floyd, q_bford, q_mst, q_steiner, q_qsort, q_radix, q_btree, q_bplus,
-            q_rbtree, q_hash, q_trie, q_bit, q_manacher, q_slidemax]
+            q_dcycle, q_scc, q_tarjan, q_aoe, q_floyd, q_bford, q_mst, q_steiner, q_qsort, q_radix,
+            q_linindex, q_invidx, q_btree, q_bplus, q_rbtree, q_bitmap,
+            q_sparse, q_genlist, q_alloc, q_patricia, q_optbst, q_splay, q_segtree,
+            q_hash, q_trie, q_bit, q_manacher, q_slidemax]
 
 
 def build_all(with_checks=False) -> dict:

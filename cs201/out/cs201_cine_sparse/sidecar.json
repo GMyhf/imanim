@@ -1,0 +1,32 @@
+{
+  "lesson": "sparse",
+  "title": "多维数组与稀疏矩阵：下标变地址，十字链表挂两条链",
+  "source": "数据结构与算法（B）2026fall · 第12章 高级数据结构 12.1 节（图12.1–12.2）· 课件 P7–P17 · dsa-modernization ch12/sparse_matrix",
+  "voice": "zh-CN-YunxiNeural",
+  "tts": "edge-tts",
+  "quality": "fullhd",
+  "seconds": 309.95,
+  "speech_seconds": 297.24,
+  "beats": {
+    "title": 0.0,
+    "addr3": 22.9,
+    "colmajor": 55.87,
+    "tri": 81.23,
+    "cross": 119.7,
+    "update": 149.58,
+    "insert": 179.85,
+    "erase": 212.35,
+    "cost": 244.42,
+    "recap": 282.58
+  },
+  "subtitles": 44,
+  "audit_issues": 0,
+  "endcard": 306.85,
+  "endcard_info": {
+    "next": "广义表：共享之后，谁来回收",
+    "last": false,
+    "url": "infomall.zhengmao.ltd/cs201-anim/"
+  },
+  "size_mb": 20.42,
+  "wall_seconds": 424.3
+}

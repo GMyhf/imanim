@@ -21,10 +21,10 @@
   "audit_issues": 0,
   "endcard": 195.58,
   "endcard_info": {
-    "next": "B 树：分裂向上长，合并向下缩",
+    "next": "线性索引：先查一张小表",
     "last": false,
     "url": "infomall.zhengmao.ltd/cs201-anim/"
   },
-  "size_mb": 14.09,
-  "wall_seconds": 183.8
+  "size_mb": 14.1,
+  "wall_seconds": 257.6
 }

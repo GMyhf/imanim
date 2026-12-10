@@ -591,6 +591,161 @@ def expected(check):
         def h(x):
             return 0 if x is None else 1 + max(h(t.l[x]), h(t.r[x]))
         return str(h(t.root))
+
+    if kind == "linindex_reads":                        # 独立：逐层向上取整，顶层常驻内存
+        n, rpp, epp = a
+        entries, levels = -(-n // rpp), 1
+        while entries > epp:
+            entries, levels = -(-entries // epp), levels + 1
+        return str(levels)                              # 顶层以下 levels−1 个索引页 + 1 个数据页
+    if kind == "linindex_two":
+        block, rec, ent = a
+        return str((block // ent) ** 2 * (block // rec))
+    if kind == "invidx_cmp":
+        x, y = ([int(v) for v in s.split(",")] for s in a)
+        i = j = c = 0
+        while i < len(x) and j < len(y):
+            c += 1
+            i, j = (i + 1, j) if x[i] < y[j] else (i, j + 1) if y[j] < x[i] else (i + 1, j + 1)
+        return str(c)
+    if kind == "invidx_not":
+        every, lst = ([int(v) for v in s.split(",")] for s in a)
+        return ", ".join(f"{d:04d}" for d in sorted(set(every) - set(lst)))
+    if kind == "invidx_phrase":
+        docs, ph = [d.split() for d in a[0].split("|")], a[1].split()
+        hits = [k + 1 for k, w in enumerate(docs) if any(w[i:i + len(ph)] == ph for i in range(len(w)))]
+        return {(1,): "只有 1 号", (2,): "只有 2 号", (1, 2): "1 号和 2 号"}.get(tuple(hits), "都不命中")
+    if kind == "avl_thin":
+        f = [0, 1]                                     # 斐波那契：最瘦 AVL 树 N(h) = F(h+2) − 1
+        while len(f) < a[0] + 3:
+            f.append(f[-1] + f[-2])
+        return str(f[a[0] + 2] - 1)
+    if kind == "splay_chain":
+        from test_splay import BottomUp                  # 父指针自底向上伸展（与教材递归写法相互独立）
+        n = a[0]
+        t = BottomUp({k: (None, k + 1 if k < n else None) for k in range(1, n + 1)}, 1)
+        t.splay(n)
+
+        def h(x):
+            return 0 if x is None else 1 + max(h(t.l[x]), h(t.r[x]))
+        return str(h(t.root))
+    if kind == "seg_node":
+        data, k = a
+        n = len(data)
+        lo, hi = k, k + 1                              # 叶子编号区间 [lo, hi)，逐层往下乘 2
+        while lo < n:
+            lo, hi = 2 * lo, 2 * hi
+        return str(sum(data[lo - n:hi - n]))
+    if kind == "lazy_tags":
+        n, l, r = a
+
+        def cnt(lo, hi):                               # 完全覆盖的极大结点个数（标准区间拆分）
+            if r < lo or hi < l:
+                return 0
+            if l <= lo and hi <= r:
+                return 1
+            mid = (lo + hi) // 2
+            return cnt(lo, mid) + cnt(mid + 1, hi)
+        return str(cnt(0, n - 1))
+    if kind == "pat_diff":
+        x, y = a
+        n = (max(len(x), len(y)) + 1) * 8                # 越过键长读 0
+        bx = "".join(format(ord(c), "08b") for c in x).ljust(n, "0")
+        by = "".join(format(ord(c), "08b") for c in y).ljust(n, "0")
+        return str(next(i for i in range(n) if bx[i] != by[i]))
+    if kind == "pat_internal":
+        n = (max(map(len, a)) + 1) * 8
+        bits = {w: "".join(format(ord(c), "08b") for c in w).ljust(n, "0") for w in set(a)}
+
+        def internal(ws):                               # 在最早的「不全相同」位劈开，数劈了几次
+            if len(ws) <= 1:
+                return 0
+            i = next(i for i in range(n) if len({bits[w][i] for w in ws}) > 1)
+            return 1 + internal([w for w in ws if bits[w][i] == "0"]) + internal([w for w in ws if bits[w][i] == "1"])
+        return str(internal(sorted(bits)))
+    if kind == "obst_cost":
+        p, q = a
+
+        def best(lo, hi, d):                            # 穷举键 lo..hi 的所有形状：成功 p·(层+1)，失败 q·层
+            if lo > hi:
+                return q[lo - 1] * d
+            return min(p[r - 1] * (d + 1) + best(lo, r - 1, d + 1) + best(r + 1, hi, d + 1) for r in range(lo, hi + 1))
+        return str(best(1, len(p), 0))
+    if kind == "catalan":
+        from functools import lru_cache
+
+        @lru_cache(None)
+        def shapes(n):                                  # 枚举根：左 i 个、右 n−1−i 个
+            return 1 if n == 0 else sum(shapes(i) * shapes(n - 1 - i) for i in range(n))
+        return str(shapes(a[0]))
+    if kind == "bitmap_tail":
+        n = a[0]
+        used = n - (n // 64) * 64
+        return str(0 if used == 0 else 64 - used)
+    if kind == "bitmap_rle":
+        n, hits = a
+        words = [0] * (-(-n // 64))
+        for h in hits:
+            words[h // 64] |= 1 << (h % 64)
+        runs = sum(1 for i, w in enumerate(words) if i == 0 or w != words[i - 1])
+        return str(2 * runs)
+    if kind == "addr_row":
+        dims, idx, size = a
+        flat = 0
+        for i, n in zip(idx, dims):              # 霍纳累乘
+            flat = flat * n + i
+        return str(flat * size)
+    if kind == "tri_sym":
+        i, j = a
+        k = 0
+        for r in range(5):                       # 逐格数下三角
+            for c in range(r + 1):
+                if (r, c) == (max(i, j), min(i, j)):
+                    return str(k)
+                k += 1
+    if kind == "gl_stats":                                # 独立解析括号串：长度、深度、原子数
+        s = a[0].replace(" ", "")
+        depth = best = 0
+        top = 0
+        for i, ch in enumerate(s):
+            if ch == "(":
+                depth += 1
+                best = max(best, depth)
+                if depth == 2:
+                    top += 1
+            elif ch == ")":
+                depth -= 1
+            elif ch != "," and depth == 1:
+                top += 1
+        atoms = sum(1 for ch in s if ch not in "(),")
+        return f"{top}、{best}、{atoms}"
+    if kind == "ms_reclaim":                              # BFS 可达性：不可达的都回收
+        edges = {}
+        for e in a[0].split():
+            edges.setdefault(e[0], []).append(e[1])
+        nodes = {c for e in a[0].split() for c in e}
+        seen, q = set(a[1]), list(a[1])
+        while q:
+            for v in edges.get(q.pop(), ()):
+                if v not in seen:
+                    seen.add(v)
+                    q.append(v)
+        return str(len(nodes - seen))
+    if kind == "alloc_fit":                               # 直接在空洞大小上挑：最佳 = 够大的里面最小
+        holes, req, fit = a
+        ok = [h for h in holes if h >= req]
+        h = ok[0] if fit == "First" else min(ok) if fit == "Best" else max(ok)
+        return f"{h}，剩 {h - req}"
+    if kind == "pool_seq":                                # 空闲栈 = Python list，末尾是栈顶
+        cap, ops = a
+        free = list(range(cap - 1, -1, -1))
+        got = None
+        for op in ops.split():
+            if op[0] == "+":
+                got = free.pop() if free else None
+            else:
+                free.append(int(op[1:]))
+        return "申请失败" if got is None else f"槽 {got}"
     raise KeyError(kind)
 
 

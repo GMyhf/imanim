@@ -22,10 +22,10 @@
   "audit_issues": 0,
   "endcard": 239.12,
   "endcard_info": {
-    "next": "散列表：把关键字算成地址",
+    "next": "位图索引：查询就是逐字的按位运算",
     "last": false,
     "url": "infomall.zhengmao.ltd/cs201-anim/"
   },
-  "size_mb": 15.68,
-  "wall_seconds": 313.4
+  "size_mb": 15.7,
+  "wall_seconds": 304.9
 }

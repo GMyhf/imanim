@@ -1,0 +1,30 @@
+{
+  "lesson": "invidx",
+  "title": "倒排索引：从属性值找记录",
+  "source": "数据结构与算法（B）2026fall · 第11章 索引 11.3 节（教师登记表）· 课件 P19–P27 · dsa-modernization code/ch11/inverted_index",
+  "voice": "zh-CN-YunxiNeural",
+  "tts": "edge-tts",
+  "quality": "fullhd",
+  "seconds": 216.75,
+  "speech_seconds": 205.99,
+  "beats": {
+    "title": 0.0,
+    "lists": 19.97,
+    "intersect": 52.58,
+    "cost": 79.38,
+    "ornot": 110.0,
+    "text": 140.0,
+    "phrase": 161.28,
+    "recap": 190.95
+  },
+  "subtitles": 35,
+  "audit_issues": 0,
+  "endcard": 213.65,
+  "endcard_info": {
+    "next": "B 树：分裂向上长，合并向下缩",
+    "last": false,
+    "url": "infomall.zhengmao.ltd/cs201-anim/"
+  },
+  "size_mb": 13.42,
+  "wall_seconds": 314.8
+}

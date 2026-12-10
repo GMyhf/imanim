@@ -1,0 +1,31 @@
+{
+  "lesson": "bitmap",
+  "title": "位图索引：查询就是逐字的按位运算",
+  "source": "数据结构与算法（B）2026fall · 第11章 索引 11.5 节 · 课件 P55–P62 · dsa-modernization ch11/bitmap_index",
+  "voice": "zh-CN-YunxiNeural",
+  "tts": "edge-tts",
+  "quality": "fullhd",
+  "seconds": 295.77,
+  "speech_seconds": 284.04,
+  "beats": {
+    "title": 0.0,
+    "vectors": 26.13,
+    "andor": 62.18,
+    "words": 90.0,
+    "mask": 118.35,
+    "rle": 153.6,
+    "sig": 191.07,
+    "fp": 223.15,
+    "recap": 258.62
+  },
+  "subtitles": 46,
+  "audit_issues": 0,
+  "endcard": 292.67,
+  "endcard_info": {
+    "next": "多维数组与稀疏矩阵：下标变地址，十字链表挂两条链",
+    "last": false,
+    "url": "infomall.zhengmao.ltd/cs201-anim/"
+  },
+  "size_mb": 21.33,
+  "wall_seconds": 783.1
+}

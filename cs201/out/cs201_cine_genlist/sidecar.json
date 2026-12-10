@@ -1,0 +1,30 @@
+{
+  "lesson": "genlist",
+  "title": "广义表：共享之后，谁来回收",
+  "source": "数据结构与算法（B）2026fall · 第12章 高级数据结构 12.2.1、12.2.4 节（图12.3–12.9、图12.14）· 课件 P19–P22、P33–P35 · dsa-modernization code/ch12/gen_list、storage_recovery（modern.hpp、demo.cpp）",
+  "voice": "zh-CN-YunxiNeural",
+  "tts": "edge-tts",
+  "quality": "fullhd",
+  "seconds": 252.45,
+  "speech_seconds": 241.58,
+  "beats": {
+    "title": 0.0,
+    "headtail": 21.98,
+    "kinds": 57.78,
+    "node": 84.93,
+    "share": 121.92,
+    "cycle": 164.85,
+    "mark": 190.83,
+    "recap": 233.97
+  },
+  "subtitles": 40,
+  "audit_issues": 0,
+  "endcard": 249.35,
+  "endcard_info": {
+    "next": "存储分配：挑块、分裂、合并",
+    "last": false,
+    "url": "infomall.zhengmao.ltd/cs201-anim/"
+  },
+  "size_mb": 15.62,
+  "wall_seconds": 385.8
+}
