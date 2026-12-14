@@ -51,31 +51,42 @@ class BSearchFacts(unittest.TestCase):
             self.assertEqual(S.monthly_rounds(costs, mm)[0], brute_monthly(costs, mm))
 
     def test_monotone(self):
-        ok = [S.river_feasible_log(g)[0] for g in range(S.RIVER[0] + 1)]
-        self.assertEqual(ok, [True] * 5 + [False] * 21)                  # 0..4 可行，5 起不可行
+        ok = [not S.river_check_log(g)[0] for g in range(S.RIVER[0] + 2)]
+        self.assertEqual(ok, [True] * 5 + [False] * 22)                  # 0..4 可行，5 起不可行
 
-    def test_feasible_four(self):
-        ok, log = S.river_feasible_log(4)
-        self.assertTrue(ok)
+    def test_check_four(self):
+        bad, log = S.river_check_log(4)
+        self.assertFalse(bad)
         self.assertEqual([(s, a) for s, a, _ in log],
                          [(2, "rm"), (11, "keep"), (14, "rm"), (17, "keep"), (21, "keep"), (25, "keep")])
 
     def test_rounds(self):
         ans, rounds = S.river_rounds()
-        self.assertEqual([(r[2], r[3]) for r in rounds], [(13, False), (6, False), (3, True), (4, True), (5, False)])
+        self.assertEqual([(r[2], r[3]) for r in rounds], [(13, False), (6, False), (3, True), (5, False), (4, True)])
+        self.assertEqual([r[:2] for r in rounds], [(0, 26), (0, 13), (0, 6), (4, 6), (4, 5)])
         ans2, r2 = S.monthly_rounds()
-        self.assertEqual((r2[0][0], r2[0][1], len(r2)), (500, 1901, 11))
+        self.assertEqual((r2[0][0], r2[0][1], len(r2)), (500, 1902, 11))
         self.assertEqual(len(S.monthly_groups(500)), 5)
 
-    def test_dead_loop(self):
-        trail = S.floor_mid_loop(4, 5)
-        self.assertEqual(trail, [(4, 5, 4, True)] * 4)                  # 区间纹丝不动
+    def test_upper_bound(self):
+        """石头全部移走时答案是 L；上界写成 L 会漏掉它。"""
+        L, m, rocks = S.RIVER_ALL
+        self.assertEqual(brute_river(L, m, rocks), 25)
+        self.assertEqual(S.river_rounds(L, m, rocks)[0], 25)
+        self.assertEqual(S.river_rounds(L, m, rocks, top=L)[0], 24)
+
+    def test_shrinks(self):
+        """每轮区间严格变短（不会死循环），结束时求最大 ans = lo - 1、求最小 ans = lo。"""
+        for ans, rounds in (S.river_rounds(), S.river_rounds(*S.RIVER_ALL), S.monthly_rounds()):
+            sizes = [hi - lo for lo, hi, _, _ in rounds]
+            self.assertTrue(all(a > b for a, b in zip(sizes, sizes[1:])))
 
     def test_narration_numbers(self):
         text = "".join(b["narration"] for b in json.loads(
             Path(__file__).with_name("bsearch.json").read_text(encoding="utf-8"))["beats"])
-        for s in ("mid 等于十三，不可行", "mid 等于六，不可行", "mid 等于三，可行", "mid 等于四，可行",
-                  "mid 等于五，不可行", "答案是四", "一千九百零一", "十一轮之后，答案是五百", "只移走两块"):
+        for s in ("mid 等于十三，不可行，hi 变成十三", "mid 等于六，不可行，hi 变成六", "mid 等于三，可行，ans 记下三，lo 变成四",
+                  "mid 等于五，不可行，hi 变成五", "mid 等于四，可行，ans 记下四，lo 变成五", "只能答二十四",
+                  "一千九百零二", "十一轮之后，答案是五百", "只移走两块"):
             self.assertIn(s, text)
 
 

@@ -351,17 +351,19 @@ def q_bsearch():
     ans, _ = bsearchdata.river_rounds(L, m, rocks)
     ans0, _ = bsearchdata.river_rounds(L, 0, rocks)
     month, _ = bsearchdata.monthly_rounds(MONTH, MONTH_M)
+    big = bsearchdata.RIVER_ALL
+    right_ans, low_ans = bsearchdata.river_rounds(*big)[0], bsearchdata.river_rounds(*big, top=big[0])[0]
     return [
         Q(f"河宽 {L}，石头在 {seq(rocks)}，最多移走 {m} 块，最短跳跃距离最大能是多少？",
           ans, [ans0, ans + 1, ans - 2],
           f"二分答案 gap，判定函数从左往右贪心：离上一块保留的石头不足 gap 就移走。一块都不移时只有 {ans0}。"),
         Q(f"每月开销 {seq(MONTH)}，要分成不超过 {MONTH_M} 个连续段，让最大段和尽量小，这个最小值是？",
           month, [max(MONTH), sum(MONTH) // MONTH_M, sum(MONTH)],
-          "在 [最大单月, 总和] 上二分上限，判定时贪心地往当前段里加，超了就开新段，段数不超过 m 就可行。"),
-        Q("求「最大的可行值」时写成 lo = mid、hi = mid − 1，为什么 mid 要取 (lo + hi + 1) // 2？",
-          "下取整时 mid 可能等于 lo，可行就 lo = mid，区间不缩，死循环",
-          ["上取整算得更快", "防止整数溢出", "下取整会漏掉答案为 0 的情况"],
-          "lo + 1 = hi 时下取整得 mid = lo，判定可行后区间原地不动；上取整保证每轮至少缩一格。"),
+          "在 [最大单月, 总和 + 1) 上二分上限，判定时贪心地往当前段里加，超了就开新段，段数不超过 m 就可行。"),
+        Q("套 bisect_left 的循环求「河中跳房子」，区间是左闭右开 [lo, hi)。河宽为 L，上界 hi 为什么要写 L + 1？",
+          "hi 本身试不到，而石头全部移走时答案正好是 L",
+          ["写成 L 会死循环", "写成 L + 1 可以少二分一轮", "判定函数在 L 处不单调"],
+          f"例如河宽 {big[0]}、石头在 {seq(big[2])}、最多移走 {big[1]} 块：应输出 {right_ans}，上界写成 L 只能得到 {low_ans}。"),
     ]
 
 

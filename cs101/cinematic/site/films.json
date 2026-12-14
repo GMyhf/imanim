@@ -580,14 +580,15 @@
      "id": "bsearch",
      "dir": "cs101_cine_bsearch",
      "title": "二分答案：最小化最大值",
-     "desc": "河中跳房子：可行与不可行的单调分界，贪心判定逐块演示，五轮二分；mid 少了加一为什么死循环；月度开销套同一模板。",
+     "desc": "照搬标准库 bisect_left 的左闭右开循环：河中跳房子的贪心判定逐块演示，五轮二分并记录 ans；上界为什么要写 L + 1；月度开销套同一循环。",
      "src": "P22–P26",
      "chapters": {
       "title": "开场",
       "pattern": "最小化最大值",
+      "bisect": "bisect_left 的循环",
       "check": "判定函数",
       "binary": "二分过程",
-      "plusone": "加一的坑",
+      "upper": "上界加一",
       "monthly": "月度开销",
       "template": "三步模板",
       "recap": "小结"

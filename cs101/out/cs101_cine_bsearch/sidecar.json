@@ -5,26 +5,27 @@
   "voice": "zh-CN-YunxiNeural",
   "tts": "edge-tts",
   "quality": "fullhd",
-  "seconds": 176.33,
-  "speech_seconds": 164.28,
+  "seconds": 231.28,
+  "speech_seconds": 218.26,
   "beats": {
     "title": 0.0,
     "pattern": 15.05,
-    "check": 37.9,
-    "binary": 63.93,
-    "plusone": 93.52,
-    "monthly": 118.77,
-    "template": 146.65,
-    "recap": 164.93
+    "bisect": 37.9,
+    "check": 69.32,
+    "binary": 98.48,
+    "upper": 136.43,
+    "monthly": 164.92,
+    "template": 198.1,
+    "recap": 219.88
   },
-  "subtitles": 38,
+  "subtitles": 51,
   "audit_issues": 0,
-  "endcard": 173.23,
+  "endcard": 228.18,
   "endcard_info": {
     "next": "程序是怎么跑起来的：字节码、内存与缓存",
     "last": false,
     "url": "infomall.zhengmao.ltd/cs101-anim/"
   },
-  "size_mb": 11.0,
-  "wall_seconds": 239.3
+  "size_mb": 14.03,
+  "wall_seconds": 206.2
 }

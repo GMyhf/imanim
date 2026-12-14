@@ -61,9 +61,15 @@ class AnswerAxis(VGroup):
         return self.cells[v - self.lo]
 
 
+def branches(ok_code, bad_code, size=22):
+    """两个分支：行 → …；不行 → …。求最大与求最小的方向相反，所以每题各写一份。"""
+    row = lambda name, code, col: VGroup(T(name, size, col), Text(code, font=MONO, font_size=size)).arrange(RIGHT, buff=0.2)  # noqa: E731
+    return VGroup(row("行", ok_code, C_GREEN), row("不行", bad_code, C_RED))
+
+
 class BSearchLesson(Lesson):
     def construct(self):
-        for b in ("title", "pattern", "check", "binary", "plusone", "monthly", "template", "recap"):
+        for b in ("title", "pattern", "bisect", "check", "binary", "upper", "monthly", "template", "recap"):
             getattr(self, f"{b}_beat")()
         self.finish()
 
@@ -99,11 +105,11 @@ class BSearchLesson(Lesson):
         cap = T("答案轴：间距 gap", 22, C_GREY).next_to(ax.cells, UP, buff=0.25).align_to(ax.cells, LEFT)
         self.wait_until(self.cue_start("给你一个候选答案", self.now))
         self.play(FadeIn(ax), FadeIn(cap), run_time=0.8)
-        flow = VGroup(T("候选答案", 24), MathTex(r"\to"), Text("feasible(x)", font=MONO, font_size=24, color=C_BLUE),
+        flow = VGroup(T("候选答案", 24), MathTex(r"\to"), Text("check(x)", font=MONO, font_size=24, color=C_BLUE),
                       MathTex(r"\to"), T("行 / 不行", 24)).arrange(RIGHT, buff=0.25).move_to([0, -0.15, 0])
         self.play(FadeIn(flow, shift=UP * 0.2), run_time=0.8)
         self.wait_until(self.cue_start("关键是单调", self.now))
-        ok = [S.river_feasible_log(g)[0] for g in range(L + 1)]
+        ok = [not S.river_check_log(g)[0] for g in range(L + 1)]
         self.play(LaggedStart(*[ax.cell(g).animate.set_fill(C_GREEN if ok[g] else C_RED, 0.55)
                                 for g in range(L + 1)], lag_ratio=0.05), run_time=2.2)
         edge = max(g for g in range(L + 1) if ok[g])
@@ -115,28 +121,88 @@ class BSearchLesson(Lesson):
         self.wait_until(self.cue_start("分界线", self.now))
         self.play(Create(line), FadeIn(lab), FadeIn(legend), run_time=0.9)
         self.wait(max(0.1, self.left() - 0.6))
-        self.play(FadeOut(VGroup(kinds, ax, cap, flow, line, lab, legend)), run_time=0.6)
+        self.play(FadeOut(VGroup(kinds, ax, cap, flow, line, lab, legend, self.river)), run_time=0.6)
+
+    # ---------------------------------------------------------------- 模板：标准库 bisect_left 的循环
+    def bisect_beat(self):
+        self.beat("bisect")
+        head = Text("bisect_left", font=MONO, font_size=34, color=C_BLUE).move_to([0, 3.1, 0])
+        code = Code(code_string="while lo < hi:\n    mid = (lo + hi) // 2\n    if a[mid] < x:\n"
+                                "        lo = mid + 1\n    else:\n        hi = mid\nreturn lo\n",
+                    language="python", formatter_style="monokai", background="window", add_line_numbers=False,
+                    paragraph_config={"font": MONO, "font_size": 22})
+        code.move_to([-3.7, 0.7, 0])
+        self.play(FadeIn(head), FadeIn(code, shift=UP * 0.2), run_time=0.9)
+        # 右侧：8 个格子，[lo, hi) 用黄框；hi 指在框外一格
+        w, x0, y = 0.62, 0.75, 1.2
+        cx = lambda v: x0 + w * (v + 0.5)  # noqa: E731
+        cells = VGroup(*[Square(w * 0.9, stroke_color=C_GREY, stroke_width=2).move_to([cx(v), y, 0]) for v in range(8)])
+
+        def band_of(lo, hi):
+            return Rectangle(width=w * (hi - lo), height=w * 1.25, stroke_color=C_YELLOW, stroke_width=4).move_to(
+                [x0 + w * (lo + hi) / 2, y, 0])
+        band = band_of(0, 8)
+        lo_l = MathTex("lo", color=C_YELLOW).scale(0.7).move_to([cx(0), y - 0.7, 0])
+        hi_l = MathTex("hi", color=C_YELLOW).scale(0.7).move_to([cx(8), y - 0.7, 0])
+        half = Text("[lo, hi)", font=MONO, font_size=28, color=C_YELLOW).move_to([cx(3.5), y + 1.0, 0])
+        self.wait_until(self.cue_start("左闭右开", self.now))
+        self.play(FadeIn(cells), Create(band), FadeIn(lo_l), FadeIn(hi_l), FadeIn(half), run_time=0.9)
+        ln = code.code_lines
+        hl = SurroundingRectangle(ln[1], color=C_YELLOW, buff=0.06)
+        self.wait_until(self.cue_start("下取整", self.now))
+        ptr = Triangle(color=WHITE).set_fill(WHITE, 1).scale(0.14).move_to([cx(4), y - 0.62, 0])
+        mid_l = MathTex(r"\mathrm{mid}").scale(0.6).next_to(ptr, DOWN, buff=0.08)
+        self.play(Create(hl), FadeIn(ptr), FadeIn(mid_l), run_time=0.5)
+
+        def step(line, mid, lo, hi, nmid=None):
+            anims = [Transform(hl, SurroundingRectangle(ln[line], color=C_YELLOW, buff=0.06)),
+                     Transform(band, band_of(lo, hi)),
+                     lo_l.animate.move_to([cx(lo), y - 0.7, 0]), hi_l.animate.move_to([cx(hi), y - 0.7, 0]),
+                     FadeOut(ptr), FadeOut(mid_l)]
+            anims += [cells[v].animate.set_fill(C_GREY, 0.35) for v in range(8) if v < lo or v >= hi]
+            self.play(*anims, run_time=0.8)
+        self.wait_until(self.cue_start("太小", self.now))
+        step(3, 4, 5, 8)
+        ptr.move_to([cx(6), y - 0.62, 0])
+        mid_l.next_to(ptr, DOWN, buff=0.08)
+        self.play(FadeIn(ptr), FadeIn(mid_l), run_time=0.3)
+        self.wait_until(self.cue_start("否则", self.now))
+        step(5, 6, 5, 6)
+        safe = T("每轮严格变短，不会死循环", 26, C_GREEN).move_to([3.3, -0.35, 0])
+        self.wait_until(self.cue_start("每一轮", self.now))
+        self.play(FadeIn(safe, shift=UP * 0.2), FadeOut(hl), run_time=0.7)
+        two = VGroup(
+            VGroup(Text("a[mid] < x", font=MONO, font_size=26, color=C_GREY), MathTex(r"\Rightarrow"),
+                   T("判定 mid 行不行", 26, C_BLUE)).arrange(RIGHT, buff=0.35),
+            VGroup(T("可行时多记一句", 26, C_GREY), MathTex(r"\Rightarrow"),
+                   Text("ans = mid", font=MONO, font_size=26, color=C_BLUE)).arrange(RIGHT, buff=0.35))
+        two.arrange(RIGHT, buff=0.8).move_to([0, -2.1, 0])
+        self.wait_until(self.cue_start("比较大小", self.now))
+        self.play(FadeIn(two[0], shift=UP * 0.2), Indicate(ln[2], color=C_YELLOW), run_time=0.8)
+        self.wait_until(self.cue_start("再用", self.now))
+        self.play(FadeIn(two[1], shift=UP * 0.2), run_time=0.7)
+        self.wait(max(0.1, self.left() - 0.6))
+        self.play(FadeOut(VGroup(head, code, cells, band, lo_l, hi_l, half, safe, two)), run_time=0.6)
 
     # ---------------------------------------------------------------- 判定函数：gap = 4
     def check_beat(self):
         self.beat("check")
         rv = self.river
         gap = 4
-        code = Code(code_string="for s in stones:\n    if s - last < gap:\n        removed += 1\n"
-                                "        if removed > m:\n            return False\n    else:\n        last = s\n"
-                                "return True\n",
+        code = Code(code_string="for s in stones:\n    if s - now < gap:\n        num += 1\n"
+                                "    else:\n        now = s\nreturn num > m\n",
                     language="python", formatter_style="monokai", background="window", add_line_numbers=False,
-                    paragraph_config={"font": MONO, "font_size": 18})
+                    paragraph_config={"font": MONO, "font_size": 20})
         code.move_to([-3.6, -1.4, 0])   # 再低一点，别贴着石头的坐标数字
-        head = VGroup(Text("feasible(gap = 4)", font=MONO, font_size=26, color=C_BLUE))
+        head = VGroup(Text("check(gap = 4)", font=MONO, font_size=26, color=C_BLUE))
         head.move_to([2.6, -0.45, 0])
-        rem = VGroup(Text("removed", font=MONO, font_size=24, color=C_GREY), Integer(0, color=C_RED).scale(0.9))
+        rem = VGroup(Text("num", font=MONO, font_size=24, color=C_GREY), Integer(0, color=C_RED).scale(0.9))
         rem.arrange(RIGHT, buff=0.3).move_to([2.6, -1.25, 0])
-        self.play(FadeIn(code, shift=UP * 0.2), FadeIn(head), FadeIn(rem), run_time=0.9)
-        ok, log = S.river_feasible_log(gap)
+        self.play(FadeIn(rv), FadeIn(code, shift=UP * 0.2), FadeIn(head), FadeIn(rem), run_time=0.9)
+        _, log = S.river_check_log(gap)
         y = rv.y
         last_mark = Triangle(color=C_YELLOW).set_fill(C_YELLOW, 1).scale(0.12).rotate(PI).move_to([rx(0), y + 0.7, 0])
-        last_lab = Text("last", font=MONO, font_size=18, color=C_YELLOW).next_to(last_mark, UP, buff=0.05)
+        last_lab = Text("now", font=MONO, font_size=18, color=C_YELLOW).next_to(last_mark, UP, buff=0.05)
         self.play(FadeIn(last_mark), FadeIn(last_lab), run_time=0.4)
         keys = {2: "二离起点", 11: "十一保留", 14: "十四离十一", 17: "十七"}
         last, n_rm = 0, 0
@@ -172,16 +238,25 @@ class BSearchLesson(Lesson):
     def binary_beat(self):
         self.beat("binary")
         ans, rounds = S.river_rounds()
-        ax = AnswerAxis(y=0.3)
-        code = Text("mid = (lo + hi + 1) // 2", font=MONO, font_size=26, color=C_BLUE).move_to([0, 2.9, 0])
-        self.play(FadeIn(ax), FadeIn(code), run_time=0.8)
-        band = Rectangle(width=ax.x(L) - ax.x(0) + ax.w, height=ax.w * 1.25, stroke_color=C_YELLOW, stroke_width=3)
-        LH = ax.w * 0.33 + 0.2   # lo/hi 标签抬到 mid 指针之上：贴着框顶时会被指针压住
-        band.move_to([(ax.x(0) + ax.x(L)) / 2, ax.y, 0])
-        lo_l = MathTex("lo", color=C_YELLOW).scale(0.6).next_to(band, UP, buff=LH).align_to(band, LEFT)
-        hi_l = MathTex("hi", color=C_YELLOW).scale(0.6).next_to(band, UP, buff=LH).align_to(band, RIGHT)
+        ax = AnswerAxis(y=0.3, hi=L + 1)
+        code = Text("mid = (lo + hi) // 2", font=MONO, font_size=26, color=C_BLUE).move_to([-2.2, 2.9, 0])
+        rng = Text("[0, 26)", font=MONO, font_size=26, color=C_YELLOW).move_to([2.8, 2.9, 0])
+        br = branches("ans = mid; lo = mid + 1", "hi = mid").arrange(RIGHT, buff=1.0).move_to([0, 2.15, 0])
+        self.play(FadeIn(ax), FadeIn(code), FadeIn(rng), FadeIn(br), run_time=0.8)
+        LY = ax.y + ax.w * 0.625 + ax.w * 0.33 + 0.32   # lo/hi 标签抬到 mid 指针之上：贴着框顶时会被指针压住
+
+        def band_of(lo, hi):                            # 左闭右开：框住 lo..hi-1，hi 在框外；空区间收成一条竖线
+            x = ax.x(lo) - ax.w / 2
+            return Rectangle(width=max(0.02, ax.w * (hi - lo)), height=ax.w * 1.25, stroke_color=C_YELLOW,
+                             stroke_width=3).move_to([x + ax.w * (hi - lo) / 2, ax.y, 0])
+        band = band_of(0, L + 1)
+        lo_l = MathTex("lo", color=C_YELLOW).scale(0.6).move_to([ax.x(0), LY, 0])
+        hi_l = MathTex("hi", color=C_YELLOW).scale(0.6).move_to([ax.x(L + 1), LY, 0])
         self.play(Create(band), FadeIn(lo_l), FadeIn(hi_l), run_time=0.7)
         ptr = Triangle(color=WHITE).set_fill(WHITE, 1).scale(0.14).rotate(PI)
+        ans_b = VGroup(Text("ans", font=MONO, font_size=30, color=C_GREEN), MathTex("-1", color=C_GREEN).scale(1.1))
+        ans_b.arrange(RIGHT, buff=0.4).move_to([3.4, -1.5, 0])
+        self.play(FadeIn(ans_b), run_time=0.4)
         log = VGroup()
         cn = ["一", "二", "三", "四", "五"]
         for i, (lo, hi, mid, ok) in enumerate(rounds):
@@ -197,77 +272,85 @@ class BSearchLesson(Lesson):
             else:
                 self.play(ptr.animate.move_to(ptr_t), run_time=0.4)
             self.play(ax.cell(mid).animate.set_fill(col, 0.7), FadeIn(row, shift=LEFT * 0.2), run_time=0.5)
-            nlo, nhi = (mid, hi) if ok else (lo, mid - 1)
-            dead = [v for v in range(lo, hi + 1) if v < nlo or v > nhi]
-            new_band = Rectangle(width=ax.x(nhi) - ax.x(nlo) + ax.w, height=ax.w * 1.25, stroke_color=C_YELLOW,
-                                 stroke_width=3).move_to([(ax.x(nlo) + ax.x(nhi)) / 2, ax.y, 0])
-            upd = MathTex(rf"\mathrm{{lo}}={nlo}" if ok else rf"\mathrm{{hi}}={nhi}", color=C_YELLOW).scale(0.6)
-            upd.next_to(row, RIGHT, buff=0.35)
-            self.play(Transform(band, new_band), *[ax.cell(v).animate.set_fill(C_GREY, 0.25) for v in dead if v != mid],
-                      lo_l.animate.next_to(new_band, UP, buff=LH).align_to(new_band, LEFT),
-                      hi_l.animate.next_to(new_band, UP, buff=LH).align_to(new_band, RIGHT).shift(RIGHT * 0.3 * (nlo == nhi)),
-                      FadeIn(upd), run_time=0.6)
+            nlo, nhi = (mid + 1, hi) if ok else (lo, mid)
+            dead = [v for v in range(lo, hi) if v < nlo or v >= nhi]
+            upd = MathTex(rf"\mathrm{{ans}}={mid},\ \mathrm{{lo}}={nlo}" if ok else rf"\mathrm{{hi}}={nhi}",
+                          color=C_YELLOW).scale(0.6).next_to(row, RIGHT, buff=0.35)
+            meet = 0.17 * (nlo == nhi)                  # 相遇时两个标签左右错开
+            anims = [Transform(band, band_of(nlo, nhi)),
+                     *[ax.cell(v).animate.set_fill(C_GREY, 0.25) for v in dead if v != mid],
+                     lo_l.animate.move_to([ax.x(nlo) - meet, LY, 0]), hi_l.animate.move_to([ax.x(nhi) + meet, LY, 0]),
+                     FadeIn(upd)]
+            if ok:
+                anims.append(Transform(ans_b[1], MathTex(str(mid), color=C_GREEN).scale(1.1).move_to(ans_b[1])))
+            self.play(*anims, run_time=0.6)
             log.add(row, upd)
         self.wait_until(self.cue_start("相遇", self.now))
         res = VGroup(T("答案", 30), MathTex(str(ans), color=C_YELLOW).scale(1.3)).arrange(RIGHT, buff=0.3)
-        res.move_to([3.4, -1.9, 0])
+        res.move_to([3.4, -2.35, 0])
         self.play(FadeIn(res, shift=UP * 0.2), Flash(ax.cell(ans), color=C_YELLOW, flash_radius=0.4), run_time=1.0)
         self.wait(max(0.1, self.left() - 0.6))
-        self.play(FadeOut(VGroup(ax, code, band, lo_l, hi_l, ptr, log, res)), run_time=0.6)
+        self.play(FadeOut(VGroup(ax, code, rng, br, band, lo_l, hi_l, ptr, log, ans_b, res)), run_time=0.6)
 
-    # ---------------------------------------------------------------- 加一不能少
-    def plusone_beat(self):
-        self.beat("plusone")
-        head = Text("mid = (lo + hi + 1) // 2", font=MONO, font_size=30, color=C_BLUE).move_to([0, 3.0, 0])
+    # ---------------------------------------------------------------- 上界为什么是 L + 1
+    def upper_beat(self):
+        self.beat("upper")
+        L2, m2, rocks2 = S.RIVER_ALL
+        head = Text("hi = L + 1", font=MONO, font_size=34, color=C_BLUE).move_to([0, 3.1, 0])
         self.play(FadeIn(head), run_time=0.6)
-        hl = SurroundingRectangle(head[10:12], color=C_YELLOW, buff=0.06)
-        self.play(Create(hl), run_time=0.5)
-        self.wait_until(self.cue_start("如果用下取整", self.now))
-        left_t = VGroup(Text("(lo + hi) // 2", font=MONO, font_size=26, color=C_RED),
-                        MathTex(r"\times", color=C_RED)).arrange(RIGHT, buff=0.3).move_to([-3.4, 1.8, 0])
-        right_t = VGroup(Text("(lo + hi + 1) // 2", font=MONO, font_size=26, color=C_GREEN),
-                         MathTex(r"\checkmark", color=C_GREEN)).arrange(RIGHT, buff=0.3).move_to([3.4, 1.8, 0])
-        self.play(FadeIn(left_t), run_time=0.5)
+        y = 1.6
+        water = Rectangle(width=RX1 - RX0, height=0.7, stroke_width=0).set_fill(C_BLUE, 0.16).move_to([0, y, 0])
+        banks = VGroup(*[Line([x, y - 0.45, 0], [x, y + 0.45, 0], stroke_color=C_GREY, stroke_width=5)
+                         for x in (rx(0), rx(L2))])
+        stones = VGroup(*[Circle(0.16, stroke_color=WHITE, stroke_width=3).set_fill(C_GREY, 0.35)
+                          .move_to([rx(s), y, 0]) for s in rocks2])
+        labs = VGroup(*[MathTex(str(v), color=C_GREY).scale(0.5).move_to([rx(v), y - 0.62, 0]) for v in [0, *rocks2, L2]])
+        cap = T("最多移走 5 块", 24, C_YELLOW).move_to([2.2, y + 0.65, 0])
+        self.wait_until(self.cue_start("换一组数据", self.now))
+        self.play(FadeIn(water), FadeIn(banks), FadeIn(stones), FadeIn(labs), run_time=0.8)
+        self.wait_until(self.cue_start("最多移走", self.now))
+        self.play(FadeIn(cap), run_time=0.5)
+        self.wait_until(self.cue_start("全部移走", self.now))
+        span = DoubleArrow([rx(0), y, 0], [rx(L2), y, 0], buff=0, stroke_width=4, tip_length=0.16, color=C_GREEN)
+        sl = MathTex(str(L2), color=C_GREEN).scale(0.8).next_to(span, UP, buff=0.06).shift(LEFT * 2)
+        self.play(stones.animate.set_opacity(0), run_time=0.5)
+        self.play(GrowFromCenter(span), FadeIn(sl), run_time=0.7)
 
-        def pair(cx, lo, hi, mid=None):
-            cells = VGroup()
-            for v in (lo, hi) if lo != hi else (lo,):
-                sq = Square(0.8, stroke_color=C_YELLOW, stroke_width=3).set_fill(C_GREEN if v <= 4 else C_RED, 0.35)
-                cells.add(VGroup(sq, MathTex(str(v)).scale(0.8).move_to(sq)))
-            cells.arrange(RIGHT, buff=0.1).move_to([cx, 0.5, 0])
-            return cells
-        trail = S.floor_mid_loop(4, 5)
-        lp = pair(-3.4, 4, 5)
-        ptr = Triangle(color=WHITE).set_fill(WHITE, 1).scale(0.14).rotate(PI).next_to(lp[0], UP, buff=0.1)
-        state = MathTex(r"\mathrm{lo}=4,\ \mathrm{hi}=5,\ \mathrm{mid}=4", color=C_GREY).scale(0.6).move_to([-3.4, -0.5, 0])
-        self.play(FadeIn(lp), FadeIn(ptr), FadeIn(state), run_time=0.6)
-        loop = Arc(radius=0.55, start_angle=PI / 2, angle=1.7 * PI, color=C_RED, stroke_width=5).move_to([-3.4, -1.35, 0])   # 抬高，底部口诀行要留空
-        loop.add_tip(tip_length=0.18)
-        cnt = VGroup(T("第", 22, C_GREY), Integer(1, color=C_RED).scale(0.7), T("轮", 22, C_GREY)).arrange(RIGHT, buff=0.1)
-        cnt.next_to(loop, RIGHT, buff=0.3)
-        self.play(Create(loop), FadeIn(cnt), run_time=0.6)
-        for k, (lo, hi, mid, ok) in enumerate(trail[1:], 2):
-            self.play(Rotate(loop, angle=-2 * PI, about_point=loop.get_center()), Indicate(lp[0], color=C_GREEN),
-                      cnt[1].animate.set_value(k), run_time=0.7)
-        dl = T("死循环", 30, C_RED).next_to(cnt, RIGHT, buff=0.35)   # 圈下方要留给底部的口诀
-        self.play(FadeIn(dl, scale=1.4), run_time=0.5)
-        rp = pair(3.4, 4, 5)
-        rptr = ptr.copy().next_to(rp[1], UP, buff=0.1)
-        rstate = MathTex(r"\mathrm{mid}=5\ \times \Rightarrow \mathrm{hi}=4", color=C_GREY).scale(0.6).move_to([3.4, -0.5, 0])
-        self.play(FadeIn(right_t), FadeIn(rp), FadeIn(rptr), run_time=0.6)
-        self.play(FadeIn(rstate), run_time=0.5)
-        rdone = pair(3.4, 4, 4)
-        endt = T("区间收缩，结束", 26, C_GREEN).move_to([3.4, -1.35, 0])
-        self.play(Transform(rp, rdone), FadeOut(rptr), FadeIn(endt), run_time=0.8)
+        wrong, right = S.river_rounds(L2, m2, rocks2, top=L2)[0], S.river_rounds(L2, m2, rocks2)[0]
+        w, vs = 0.62, list(range(20, 27))               # 只画答案轴的右端 20..26
+
+        def panel(cx, top, ans):
+            x0 = cx - w * len(vs) / 2
+            X = lambda v: x0 + w * (v - vs[0] + 0.5)  # noqa: E731
+            cells = VGroup(*[VGroup(Square(w * 0.9, stroke_color=C_GREY, stroke_width=2).set_fill(
+                C_GREEN if v <= L2 else C_RED, 0.4), MathTex(str(v)).scale(0.55)) for v in vs])
+            for v, c in zip(vs, cells):
+                c.move_to([X(v), -0.75, 0])
+            good = ans == L2
+            col = C_GREEN if good else C_RED
+            ttl = Text("hi = L" if top == L2 else "hi = L + 1", font=MONO, font_size=26, color=col).move_to([cx, 0.2, 0])
+            left, rgt = x0, x0 + w * (top - vs[0])
+            frame = VGroup(Line([left, -0.35, 0], [rgt, -0.35, 0]), Line([rgt, -0.35, 0], [rgt, -1.15, 0]),
+                           Line([rgt, -1.15, 0], [left, -1.15, 0])).set_stroke(C_YELLOW, 4)
+            hl = MathTex("hi", color=C_YELLOW).scale(0.65).move_to([X(top), -1.4, 0])
+            out = VGroup(T("答", 26), MathTex(str(ans), color=col).scale(0.95),
+                         MathTex(r"\checkmark" if good else r"\times", color=col)).arrange(RIGHT, buff=0.2)
+            out.move_to([cx - 0.4, -1.9, 0])
+            return VGroup(cells, ttl, frame, hl, out)
+        pl, pr = panel(-3.4, L2, wrong), panel(3.4, L2 + 1, right)
+        self.wait_until(self.cue_start("如果上界", self.now))
+        self.play(FadeIn(VGroup(*pl[:4])), run_time=0.8)
+        self.wait_until(self.cue_start("只能答", self.now))
+        self.play(FadeIn(pl[4], shift=UP * 0.2), Indicate(pl[0][5], color=C_RED), run_time=0.8)
+        self.wait_until(self.cue_start("上界写成二十六", self.now))
+        self.play(FadeIn(VGroup(*pr[:4])), run_time=0.8)
+        self.play(FadeIn(pr[4], shift=UP * 0.2), Indicate(pr[0][5], color=C_GREEN), run_time=0.8)
+        rule = T("左闭右开：上界 = 最大的可能答案 + 1", 28, C_YELLOW).move_to([0, -2.65, 0])
         self.wait_until(self.cue_start("记住一句话", self.now))
-        rule = VGroup(VGroup(Text("lo = mid", font=MONO, font_size=26, color=C_YELLOW), T("→ 上取整", 26)).arrange(RIGHT, buff=0.3),
-                      VGroup(Text("hi = mid", font=MONO, font_size=26, color=C_YELLOW), T("→ 下取整", 26)).arrange(RIGHT, buff=0.3))
-        rule.arrange(RIGHT, buff=1.2).move_to([0, -2.7, 0])
-        self.play(FadeIn(rule[0], shift=UP * 0.2), run_time=0.6)
-        self.play(FadeIn(rule[1], shift=UP * 0.2), run_time=0.6)
+        self.play(FadeIn(rule, shift=UP * 0.2), run_time=0.7)
         self.wait(max(0.1, self.left() - 0.6))
-        self.play(FadeOut(VGroup(head, hl, left_t, right_t, lp, ptr, state, loop, cnt, dl, rp, rstate, endt, rule)),
-                  run_time=0.6)
+        self.play(FadeOut(VGroup(head, water, banks, labs, cap, span, sl, pl, pr, rule)), run_time=0.6)
+        self.remove(stones)
 
     # ---------------------------------------------------------------- 月度开销
     def monthly_beat(self):
@@ -300,18 +383,19 @@ class BSearchLesson(Lesson):
         X0, X1, Y = 0.4, 6.4, 0.9
         def px(v):
             return X0 + (X1 - X0) * (v - lo0) / (hi0 - lo0)
-        axis = NumberLine(x_range=[lo0, hi0, 1401], length=X1 - X0, include_numbers=False, color=C_GREY).move_to([(X0 + X1) / 2, Y, 0])
+        axis = NumberLine(x_range=[lo0, hi0, hi0 - lo0], length=X1 - X0, include_numbers=False, color=C_GREY).move_to([(X0 + X1) / 2, Y, 0])
         ends = VGroup(MathTex(str(lo0), color=C_GREY).scale(0.5).next_to(axis.get_left(), DOWN, buff=0.2),
                       MathTex(str(hi0), color=C_GREY).scale(0.5).next_to(axis.get_right(), DOWN, buff=0.2))
-        cap = VGroup(T("下界：最大单日", 20, C_GREY), T("上界：全部之和", 20, C_GREY))
+        cap = VGroup(T("下界：最大单日", 20, C_GREY), T("上界：全部之和 + 1", 20, C_GREY))
         cap[0].next_to(ends[0], DOWN, buff=0.1)
         cap[1].next_to(ends[1], DOWN, buff=0.1).align_to(ends[1], RIGHT)
         self.wait_until(self.cue_start("下界", self.now))
         self.play(Create(axis), FadeIn(ends), FadeIn(cap), run_time=1.0)
         band = Line([px(lo0), Y, 0], [px(hi0), Y, 0], color=C_YELLOW, stroke_width=10)
-        code = Text("mid = (lo + hi) // 2", font=MONO, font_size=24, color=C_BLUE).move_to([3.4, 2.4, 0])
-        self.wait_until(self.cue_start("下取整", self.now) - 0.5)
-        self.play(FadeIn(band), FadeIn(code), run_time=0.5)
+        code = Text("mid = (lo + hi) // 2", font=MONO, font_size=24, color=C_BLUE).move_to([3.4, 3.0, 0])
+        mbr = branches("ans = mid; hi = mid", "lo = mid + 1", 20).arrange(DOWN, aligned_edge=LEFT, buff=0.15).move_to([3.4, 2.05, 0])
+        self.wait_until(self.cue_start("循环不变", self.now))
+        self.play(FadeIn(band), FadeIn(code), FadeIn(mbr), run_time=0.5)
         rcnt = VGroup(T("轮数", 22, C_GREY), Integer(0, color=C_YELLOW).scale(0.8)).arrange(RIGHT, buff=0.2)
         rcnt.move_to([3.4, -0.4, 0])
         self.play(FadeIn(rcnt), run_time=0.3)
@@ -328,14 +412,14 @@ class BSearchLesson(Lesson):
         res.move_to([3.4, -1.3, 0])
         self.play(FadeIn(res, shift=UP * 0.2), run_time=0.7)
         self.wait(max(0.1, self.left() - 0.6))
-        self.play(FadeOut(VGroup(head, bars, braces, lim_cap, five, axis, ends, cap, band, code, rcnt, res, ticks)), run_time=0.6)
+        self.play(FadeOut(VGroup(head, bars, braces, lim_cap, five, axis, ends, cap, band, code, mbr, rcnt, res, ticks)), run_time=0.6)
 
     # ---------------------------------------------------------------- 三步模板
     def template_beat(self):
         self.beat("template")
-        steps = [("1", "确定答案的取值范围", Text("[lo, hi]", font=MONO, font_size=24, color=C_GREY)),
-                 ("2", "写判定函数，确认单调", Text("feasible(x)", font=MONO, font_size=24, color=C_GREY)),
-                 ("3", "二分", VGroup(T("求最小：hi = mid，下取整", 20, C_GREY), T("求最大：lo = mid，上取整", 20, C_GREY))
+        steps = [("1", "确定答案的取值范围", Text("[lo, hi)", font=MONO, font_size=24, color=C_GREY)),
+                 ("2", "写判定函数，确认单调", Text("check(x)", font=MONO, font_size=24, color=C_GREY)),
+                 ("3", "套 bisect_left 的循环", VGroup(T("求最大：记 ans，往右找", 20, C_GREY), T("求最小：记 ans，往左找", 20, C_GREY))
                   .arrange(DOWN, aligned_edge=LEFT, buff=0.12))]
         cards = VGroup()
         for num, head, body in steps:
