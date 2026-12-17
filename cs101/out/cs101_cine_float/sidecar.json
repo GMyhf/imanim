@@ -5,8 +5,8 @@
   "voice": "zh-CN-YunxiNeural",
   "tts": "edge-tts",
   "quality": "fullhd",
-  "seconds": 215.22,
-  "speech_seconds": 203.14,
+  "seconds": 221.63,
+  "speech_seconds": 209.57,
   "beats": {
     "title": 0.0,
     "sci": 16.97,
@@ -15,16 +15,16 @@
     "sum": 107.78,
     "gap": 137.97,
     "compare": 168.07,
-    "recap": 198.22
+    "recap": 204.63
   },
-  "subtitles": 36,
+  "subtitles": 37,
   "audit_issues": 0,
-  "endcard": 212.12,
+  "endcard": 218.53,
   "endcard_info": {
     "next": "这段代码够快吗：从数据范围倒推算法",
     "last": false,
     "url": "infomall.zhengmao.ltd/cs101-anim/"
   },
-  "size_mb": 12.61,
-  "wall_seconds": 313.3
+  "size_mb": 12.84,
+  "wall_seconds": 224.2
 }
